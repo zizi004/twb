@@ -7,10 +7,10 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const variants = {
-  primary: 'bg-primary text-white hover:bg-primary-hover',
-  secondary: 'bg-lavender text-plum hover:bg-lavender-deep',
-  ghost: 'bg-transparent text-ink hover:bg-lavender',
-  danger: 'border border-danger/40 bg-white text-danger hover:bg-red-50',
+  primary: 'bg-brass text-on-brass hover:bg-brass-hover',
+  secondary: 'bg-soft text-brass hover:bg-soft-strong',
+  ghost: 'bg-transparent text-ink hover:bg-soft',
+  danger: 'border border-danger/40 bg-surface text-danger hover:bg-danger-soft',
 }
 
 const sizes = {

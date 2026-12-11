@@ -14,7 +14,7 @@ export function ChurchPage() {
   usePageTitle(church?.name ?? 'Church')
 
   if (!church) {
-    return <EmptyState title="Church not found" body="That church is not in the sample catalogue." action={<Link to="/discover" className="font-semibold text-plum">Discover</Link>} />
+    return <EmptyState title="Church not found" body="That church is not on TWB Sound." action={<Link to="/discover" className="font-semibold text-brass">Discover</Link>} />
   }
 
   const tracks = tracksForChurch(church.id)
@@ -26,12 +26,12 @@ export function ChurchPage() {
       <p className="mt-2 text-sm text-muted">{church.location}</p>
       <p className="mt-4 text-sm leading-6">{church.description}</p>
       <Button className="mt-4" variant={following ? 'secondary' : 'primary'} aria-pressed={following} onClick={() => toggleChurchFollow(church.id)}>
-        {following ? 'Following on this device' : 'Follow'}
+        {following ? 'Following' : 'Follow'}
       </Button>
       <section className="mt-8">
-        <h2 className="text-lg font-semibold">Approved sample library</h2>
+        <h2 className="text-lg font-semibold">Audio</h2>
         {tracks.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">This church has no sample audio yet.</p>
+          <p className="mt-3 text-sm text-muted">No audio from this church yet.</p>
         ) : (
           <div className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
             {tracks.map((item) => <TrackRow key={item.id} item={item} queue={tracks} />)}

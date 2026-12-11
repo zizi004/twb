@@ -11,8 +11,8 @@ export function SaveButton({ trackId, title }: { trackId: string; title: string 
     <button
       type="button"
       className={cn(
-        'inline-flex size-11 items-center justify-center rounded-full border border-line bg-white',
-        saved ? 'text-plum' : 'text-muted',
+        'inline-flex size-11 items-center justify-center rounded-full border border-line bg-surface',
+        saved ? 'text-brass' : 'text-muted',
       )}
       aria-pressed={saved}
       aria-label={saved ? `Remove ${title} from saved` : `Save ${title}`}

@@ -19,17 +19,16 @@ export function PlaylistPage() {
   usePageTitle(playlist?.name ?? 'Playlist')
 
   if (!playlist) {
-    return <EmptyState title="Playlist not found" body="That playlist is not on this device." action={<Link to="/library" className="font-semibold text-plum">Back to Library</Link>} />
+    return <EmptyState title="Playlist not found" body="That playlist could not be found." action={<Link to="/library" className="font-semibold text-brass">Back to Library</Link>} />
   }
 
   const tracks = playlist.trackIds.map((id) => getTrack(id)).filter((item) => item !== undefined)
 
   return (
     <div className="mx-auto max-w-3xl">
-      <p className="text-sm font-semibold text-plum"><Link to="/library">Library</Link></p>
+      <p className="text-sm font-semibold text-brass"><Link to="/library">Library</Link></p>
       <h1 className="mt-1 text-3xl font-semibold tracking-tight">{playlist.name}</h1>
       {playlist.description ? <p className="mt-2 text-sm leading-6 text-muted">{playlist.description}</p> : null}
-      <p className="mt-2 text-sm text-muted">Private to this browser.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button
           disabled={tracks.length === 0}
@@ -44,7 +43,7 @@ export function PlaylistPage() {
       </div>
       {tracks.length === 0 ? (
         <div className="mt-6">
-          <EmptyState title="This playlist is empty" body="Open a track and add it here. Removing a track from a playlist does not delete it from the catalogue." />
+          <EmptyState title="This playlist is empty" body="Open a track and add it here." />
         </div>
       ) : (
         <ol className="mt-6 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
@@ -61,7 +60,7 @@ export function PlaylistPage() {
         </ol>
       )}
       <Dialog open={confirming} title="Delete this playlist?" onClose={() => setConfirming(false)}>
-        <p className="text-sm leading-6 text-muted">The audio stays in the catalogue. This only removes the playlist from this device.</p>
+        <p className="text-sm leading-6 text-muted">This removes the playlist. The audio stays available.</p>
         <div className="mt-4 flex gap-2">
           <Button variant="danger" onClick={() => { deletePlaylist(playlist.id); navigate('/library') }}>Delete</Button>
           <Button variant="ghost" onClick={() => setConfirming(false)}>Keep playlist</Button>

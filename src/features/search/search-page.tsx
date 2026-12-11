@@ -70,7 +70,7 @@ export function SearchPage() {
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight">Search</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
-        This searches titles, artists, churches, topics, Scripture references, and original sample lyrics. It is text matching, not AI semantic search.
+        Search titles, artists, churches, topics, Scripture references, and lyrics.
       </p>
       <form className="mt-5" role="search" onSubmit={(event) => event.preventDefault()}>
         <label htmlFor="catalogue-search" className="text-sm font-medium">Search</label>
@@ -80,7 +80,7 @@ export function SearchPage() {
           value={value}
           onChange={(event) => setValue(event.target.value)}
           placeholder="Title, topic, or a few lyrics"
-          className="mt-1.5 min-h-12 w-full rounded-full border border-line bg-white px-4 text-base"
+          className="mt-1.5 min-h-12 w-full rounded-full border border-line bg-surface px-4 text-base"
         />
       </form>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -103,17 +103,17 @@ export function SearchPage() {
         </SelectField>
       </div>
 
-      {pending ? <div className="mt-4"><LoadingState label="Searching the sample catalogue" /></div> : null}
+      {pending ? <div className="mt-4"><LoadingState label="Searching" /></div> : null}
 
       {browsing ? (
         <div className="mt-6">
           <h2 className="text-base font-semibold">Recent searches</h2>
           {library.recentSearches.length === 0 ? (
-            <p className="mt-2 text-sm text-muted">Searches you make on this device will appear here.</p>
+            <p className="mt-2 text-sm text-muted">Recent searches show up here.</p>
           ) : (
             <div className="mt-3 flex flex-wrap gap-2">
               {library.recentSearches.map((query) => (
-                <button key={query} type="button" className="rounded-full border border-line bg-white px-3 py-2 text-sm font-semibold" onClick={() => setValue(query)}>
+                <button key={query} type="button" className="rounded-full border border-line bg-surface px-3 py-2 text-sm font-semibold" onClick={() => setValue(query)}>
                   {query}
                 </button>
               ))}
@@ -122,7 +122,7 @@ export function SearchPage() {
           <h2 className="mt-6 text-base font-semibold">Try a topic</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {['peace', 'forgiveness', 'courage', 'hold me still'].map((suggestion) => (
-              <button key={suggestion} type="button" className="rounded-full bg-lavender px-3 py-2 text-sm font-semibold text-plum" onClick={() => setValue(suggestion)}>
+              <button key={suggestion} type="button" className="rounded-full bg-soft px-3 py-2 text-sm font-semibold text-brass" onClick={() => setValue(suggestion)}>
                 {suggestion}
               </button>
             ))}
@@ -132,7 +132,7 @@ export function SearchPage() {
 
       {!browsing && results.isError ? (
         <div className="mt-6">
-          <EmptyState title="Search did not finish" body="The catalogue search failed. Try the request again." action={<button type="button" className="font-semibold text-plum" onClick={() => void results.refetch()}>Retry</button>} />
+          <EmptyState title="Search did not finish" body="Try the request again." action={<button type="button" className="font-semibold text-brass" onClick={() => void results.refetch()}>Retry</button>} />
         </div>
       ) : null}
 
@@ -142,8 +142,8 @@ export function SearchPage() {
         <div className="mt-6">
           <EmptyState
             title="No matches"
-            body={`No matches for "${debounced || 'that filter'}". Try a title, a topic such as peace, or a few words from a sample lyric.`}
-            action={<button type="button" className="font-semibold text-plum" onClick={() => setValue('peace')}>Search for peace</button>}
+            body={`No matches for "${debounced || 'that filter'}". Try a title, a topic such as peace, or a few words from the lyrics.`}
+            action={<button type="button" className="font-semibold text-brass" onClick={() => setValue('peace')}>Search for peace</button>}
           />
         </div>
       ) : null}

@@ -1,8 +1,8 @@
 const palettes = [
-  ['#40217C', '#F0EAFE'],
-  ['#6D3CC8', '#E7DFFB'],
-  ['#2C1658', '#F4EEFF'],
-  ['#5A348F', '#FFFFFF'],
+  ['#1C140A', '#E4C48A'],
+  ['#3A2A18', '#F6F0E6'],
+  ['#241C14', '#C6A36A'],
+  ['#4A3420', '#F3EEE6'],
 ] as const
 
 function paletteIndex(seed: string): number {

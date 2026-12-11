@@ -21,7 +21,7 @@ export function PlayButton({
     <button
       type="button"
       className={cn(
-        'inline-flex size-11 items-center justify-center rounded-full bg-primary text-white hover:bg-primary-hover',
+        'inline-flex size-11 items-center justify-center rounded-full bg-brass text-on-brass hover:bg-brass-hover',
         className,
       )}
       aria-label={playing ? `Pause ${item.title}` : `Play ${item.title}`}

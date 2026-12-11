@@ -13,7 +13,7 @@ describe('library and recommendations', () => {
 
   it('explains a starter recommendation before any listening', () => {
     const [first] = recommendForListener(getLibrary())
-    expect(first?.reason).toBe('A good place to start in the sample catalogue.')
+    expect(first?.reason).toBe('A good place to start.')
   })
 
   it('explains a recommendation from a saved track', () => {

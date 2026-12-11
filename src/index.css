@@ -11,19 +11,35 @@
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-plum: #40217c;
-  --color-plum-deep: #2c1654;
-  --color-primary: #6d3cc8;
-  --color-primary-hover: #5b2eaf;
-  --color-lavender: #f0eafe;
-  --color-lavender-deep: #e2d7fb;
-  --color-canvas: #faf9fc;
-  --color-ink: #201b2c;
-  --color-muted: #5c5668;
-  --color-line: #e4deef;
+  --color-canvas: #f3eee6;
+  --color-surface: #fffcf8;
+  --color-ink: #1a1612;
+  --color-muted: #5c5348;
+  --color-line: #e3d8c8;
+  --color-brass: #7c5424;
+  --color-brass-hover: #624018;
+  --color-on-brass: #fff8ee;
+  --color-soft: #e9e0d2;
+  --color-soft-strong: #ddd1be;
   --color-success: #1f7a4d;
   --color-danger: #9b2c2c;
-  --color-surface: #ffffff;
+  --color-danger-soft: #f8e8e4;
+}
+
+html.dark {
+  --color-canvas: #100e0c;
+  --color-surface: #1c1916;
+  --color-ink: #f6f0e6;
+  --color-muted: #b7aa9c;
+  --color-line: #3a332c;
+  --color-brass: #e4c48a;
+  --color-brass-hover: #f0d7a8;
+  --color-on-brass: #1c140a;
+  --color-soft: #2a241c;
+  --color-soft-strong: #3a3228;
+  --color-success: #8dceb0;
+  --color-danger: #f0a090;
+  --color-danger-soft: #3a2420;
 }
 
 @layer base {
@@ -31,32 +47,40 @@
     font-family: var(--font-sans);
     background: var(--color-canvas);
     color: var(--color-ink);
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
     margin: 0;
     min-height: 100dvh;
+    background: var(--color-canvas);
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-brass);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: #e2d7fb;
-    color: #201b2c;
+    background: var(--color-soft-strong);
+    color: var(--color-ink);
   }
 }
 
 dialog {
   margin: auto;
   color: inherit;
+  background: var(--color-surface);
   max-width: calc(100% - 2rem);
 }
 
 dialog::backdrop {
-  background: rgb(32 27 44 / 45%);
+  background: rgb(16 14 12 / 62%);
 }
 
 @media (prefers-reduced-motion: reduce) {

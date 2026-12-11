@@ -48,7 +48,6 @@ export function PlaylistForm({
         maxLength={200}
         error={errors.description?.message}
       />
-      <p className="text-sm text-muted">This playlist stays on this device until accounts are connected.</p>
       <Button type="submit" className="self-start">{submitLabel}</Button>
     </form>
   )

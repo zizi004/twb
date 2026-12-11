@@ -23,14 +23,14 @@ export function TrackRow({
       <CoverArt seed={item.id} className="size-14 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex flex-wrap items-center gap-2">
-          <Badge tone="plum">{kindLabel(item.kind)}</Badge>
+          <Badge tone="brass">{kindLabel(item.kind)}</Badge>
           {meta ? <span className="text-xs text-muted">{meta}</span> : null}
         </div>
         <h3 className="truncate font-semibold">
-          <Link to={`/listen/${item.id}`} className="hover:text-plum">{item.title}</Link>
+          <Link to={`/listen/${item.id}`} className="hover:text-brass">{item.title}</Link>
         </h3>
         <p className="truncate text-sm text-muted">{artistName(item.artistId)}</p>
-        {detail ? <p className="mt-1 text-sm text-plum">{detail}</p> : null}
+        {detail ? <p className="mt-1 text-sm text-brass">{detail}</p> : null}
       </div>
       <SaveButton trackId={item.id} title={item.title} />
       <PlayButton item={item} queue={queue} />

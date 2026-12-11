@@ -33,7 +33,7 @@ export function Dialog({ open, title, children, onClose }: DialogProps) {
     >
       <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
         <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
-        <button type="button" className="text-sm font-semibold text-plum" onClick={onClose}>
+        <button type="button" className="text-sm font-semibold text-brass" onClick={onClose}>
           Close
         </button>
       </div>

@@ -8,7 +8,7 @@ describe('listener journey', () => {
     const user = userEvent.setup()
     renderAt('/')
     expect(await screen.findByRole('heading', { name: 'Find the sound.' })).toBeInTheDocument()
-    expect(screen.getAllByText(/sample catalogue/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Hear the message/i).length).toBeGreaterThan(0)
     await user.click(screen.getAllByRole('link', { name: 'Discover' })[0]!)
     expect(await screen.findByRole('heading', { name: 'Discover' })).toBeInTheDocument()
   })
@@ -55,6 +55,6 @@ describe('listener journey', () => {
 
   it('explains that accounts are not connected', async () => {
     renderAt('/sign-in')
-    expect(await screen.findByText(/No Supabase project is connected/)).toBeInTheDocument()
+    expect(await screen.findByText(/Accounts open here/)).toBeInTheDocument()
   })
 })

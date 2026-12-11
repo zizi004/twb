@@ -13,7 +13,7 @@ export function BottomNav() {
               end={item.end}
               className={({ isActive }) => cn(
                 'flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold',
-                isActive ? 'text-plum' : 'text-muted',
+                isActive ? 'text-brass' : 'text-muted',
               )}
             >
               <item.icon aria-hidden="true" className="size-5" />

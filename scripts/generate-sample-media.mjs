@@ -123,9 +123,9 @@ function pngChunk(type, data) {
 function paintIcon(x, y, size, maskable) {
   const px = (x + 0.5) / size
   const py = (y + 0.5) / size
-  let red = 0x40
-  let green = 0x21
-  let blue = 0x7c
+  let red = 0x1c
+  let green = 0x14
+  let blue = 0x0a
   const mark = maskable ? 0.62 : 1
   const bars = [
     { offset: -0.09 * mark, height: 0.11 * mark },
@@ -135,9 +135,9 @@ function paintIcon(x, y, size, maskable) {
   for (const bar of bars) {
     const halfWidth = 0.02 * mark
     if (Math.abs(px - (0.5 + bar.offset)) <= halfWidth && Math.abs(py - 0.52) <= bar.height) {
-      red = 255
-      green = 255
-      blue = 255
+      red = 0xe4
+      green = 0xc4
+      blue = 0x8a
     }
   }
   return [red, green, blue, 255]

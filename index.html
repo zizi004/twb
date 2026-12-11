@@ -5,9 +5,22 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#40217C" />
+    <meta name="theme-color" content="#100E0C" />
     <meta name="description" content="Find the sound. Hear the message. Grow in faith." />
     <title>TWB Sound</title>
+    <script>
+      (function () {
+        var theme = 'dark'
+        try {
+          if (localStorage.getItem('twb-sound.theme') === 'light') theme = 'light'
+        } catch (e) {}
+        var root = document.documentElement
+        if (theme === 'dark') root.classList.add('dark')
+        root.style.colorScheme = theme
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#100E0C' : '#F3EEE6')
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

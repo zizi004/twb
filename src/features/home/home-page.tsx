@@ -25,10 +25,10 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <p className="text-sm font-semibold text-plum">Good to see you</p>
+      <p className="text-sm font-semibold text-brass">Good to see you</p>
       <h1 className="mt-1 max-w-xl text-3xl font-semibold tracking-tight">Find the sound.</h1>
       <p className="mt-2 max-w-xl text-base leading-7 text-muted">
-        Hear the message. Grow in faith. Search a title, a few original sample lyrics, or a topic such as peace.
+        Hear the message. Grow in faith. Search a title, a lyric, or a topic such as peace.
       </p>
       <form
         className="mt-5"
@@ -47,9 +47,9 @@ export function HomePage() {
             name="q"
             type="search"
             placeholder="Try Quiet Harbor, or “hold me still”"
-            className="min-h-12 w-full rounded-full border border-line bg-white px-4 text-base"
+            className="min-h-12 w-full rounded-full border border-line bg-surface px-4 text-base"
           />
-          <button type="submit" className="min-h-12 rounded-full bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
+          <button type="submit" className="min-h-12 rounded-full bg-brass px-5 text-sm font-semibold text-on-brass hover:bg-brass-hover">
             Search
           </button>
         </div>
@@ -59,7 +59,7 @@ export function HomePage() {
         {continueTrack ? (
           <>
             <div className="min-w-0 flex-1">
-              <Badge tone="plum">Continue listening</Badge>
+              <Badge tone="brass">Continue listening</Badge>
               <h2 className="mt-2 text-xl font-semibold">{continueTrack.title}</h2>
               <p className="mt-1 text-sm text-muted">
                 {continueEntry && continueEntry.positionSeconds >= 1
@@ -69,7 +69,7 @@ export function HomePage() {
             </div>
             <button
               type="button"
-              className="min-h-11 rounded-full bg-plum px-5 text-sm font-semibold text-white"
+              className="min-h-11 rounded-full bg-brass px-5 text-sm font-semibold text-on-brass"
               onClick={() => playTrack(continueTrack, [continueTrack])}
             >
               Resume
@@ -78,15 +78,15 @@ export function HomePage() {
         ) : (
           <>
             <div className="min-w-0 flex-1">
-              <Badge tone="sample">Start here</Badge>
+              <Badge tone="brass">Featured</Badge>
               <h2 className="mt-2 text-xl font-semibold">Quiet Harbor</h2>
               <p className="mt-1 text-sm leading-6 text-muted">
-                A worship song from the sample catalogue. New listeners hear popular sample picks, not a pretend personal history.
+                A worship song for when you need a quieter place to pray.
               </p>
             </div>
             <button
               type="button"
-              className="min-h-11 rounded-full bg-plum px-5 text-sm font-semibold text-white"
+              className="min-h-11 rounded-full bg-brass px-5 text-sm font-semibold text-on-brass"
               onClick={() => {
                 const track = getTrack('quiet-harbor')
                 if (track) playTrack(track, worship)
@@ -121,7 +121,7 @@ export function HomePage() {
       <Shelf title="Sermons and teachings" href="/discover#messages">
         {messages.map((item) => <ShelfCard key={item.id} item={item} queue={messages} />)}
       </Shelf>
-      <Shelf title="New in the sample catalogue" href="/charts">
+      <Shelf title="New releases" href="/charts">
         {newest.map((item) => <ShelfCard key={item.id} item={item} queue={newest} />)}
       </Shelf>
 
@@ -130,7 +130,7 @@ export function HomePage() {
         <div className="mt-3 flex gap-4 overflow-x-auto pb-2">
           {getArtists().map((artist) => (
             <Link key={artist.id} to={`/artists/${artist.id}`} className="flex w-28 shrink-0 flex-col items-center gap-2 text-center">
-              <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-lavender text-sm font-semibold text-plum">
+              <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-soft text-sm font-semibold text-brass">
                 {initials(artist.name)}
               </span>
               <span className="text-sm font-semibold">{artist.name}</span>
@@ -155,14 +155,14 @@ export function HomePage() {
         <h2 className="text-lg font-semibold tracking-tight">Your playlists</h2>
         {library.playlists.length === 0 ? (
           <p className="mt-2 text-sm leading-6 text-muted">
-            Playlists you create will show up here. They stay in this browser for now.
-            {' '}<Link to="/library" className="font-semibold text-plum">Open Library</Link>
+            Playlists you create show up here.
+            {' '}<Link to="/library" className="font-semibold text-brass">Open Library</Link>
           </p>
         ) : (
           <ul className="mt-3 flex flex-col gap-2">
             {library.playlists.map((playlist) => (
               <li key={playlist.id}>
-                <Link to={`/library/${playlist.id}`} className="font-semibold text-plum">{playlist.name}</Link>
+                <Link to={`/library/${playlist.id}`} className="font-semibold text-brass">{playlist.name}</Link>
               </li>
             ))}
           </ul>

@@ -4,7 +4,7 @@ import { PlayerBar } from '@/components/audio/player-bar'
 import { BottomNav } from '@/components/layout/bottom-nav'
 import { Sidebar } from '@/components/layout/sidebar'
 import { PwaUpdate } from '@/components/pwa-update'
-import { Badge } from '@/components/ui/badge'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { LoadingState } from '@/components/ui/loading-state'
 import { useOnline } from '@/hooks/use-online'
 import { usePlayerTransport } from '@/hooks/use-player'
@@ -17,21 +17,21 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh bg-canvas text-ink">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">
         Skip to content
       </a>
       <Sidebar />
       <div className="md:pl-60">
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-canvas px-4 py-3 md:px-8">
-          <NavLink to="/" className="text-lg font-semibold text-plum md:hidden">TWB Sound</NavLink>
+          <NavLink to="/" className="text-lg font-semibold text-brass md:hidden">TWB Sound</NavLink>
           <p className="hidden text-sm text-muted md:block">Christian audio, in one place.</p>
-          <div className="flex items-center gap-3">
-            <Badge tone="sample">Sample</Badge>
-            <Link to="/sign-in" className="text-sm font-semibold text-plum">Sign in</Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link to="/sign-in" className="text-sm font-semibold text-brass">Sign in</Link>
           </div>
         </header>
         {!online ? (
-          <p role="status" className="border-b border-line bg-lavender px-4 py-3 text-sm leading-6 text-plum md:px-8">
+          <p role="status" className="border-b border-line bg-soft px-4 py-3 text-sm leading-6 text-brass md:px-8">
             You are offline. Pages already opened may still work. Audio is not downloaded automatically.
             {' '}<Link to="/offline.html" className="font-semibold underline">Offline help</Link>
           </p>
@@ -56,7 +56,7 @@ export function RouteError() {
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-3 px-6">
       <h1 className="text-2xl font-semibold">This page could not be opened</h1>
       <p className="text-sm leading-6 text-muted">The last action failed. Go back home and try a different path.</p>
-      <Link to="/" className="font-semibold text-plum">Back home</Link>
+      <Link to="/" className="font-semibold text-brass">Back home</Link>
     </main>
   )
 }

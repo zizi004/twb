@@ -8,7 +8,7 @@ type FieldProps = {
   hint?: string
 }
 
-const fieldClass = 'min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base text-ink'
+const fieldClass = 'min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink'
 
 export function TextField({
   id,

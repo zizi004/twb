@@ -42,7 +42,7 @@ export function recommendForListener(library: LibraryState, limit = 4): Recommen
   }
 
   for (const id of STARTER_IDS) {
-    add(getTrack(id), 'A good place to start in the sample catalogue.')
+    add(getTrack(id), 'A good place to start.')
   }
 
   return picked

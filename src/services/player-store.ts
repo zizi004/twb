@@ -205,7 +205,7 @@ export function playTrack(track: AudioItem, queue?: AudioItem[], options?: { kee
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title,
       artist: artistName(track.artistId),
-      album: 'TWB Sound sample',
+      album: 'TWB Sound',
     })
   }
 }

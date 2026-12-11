@@ -32,7 +32,7 @@ export function PlayerBar() {
       <label htmlFor="player-seek" className="sr-only">Seek through {track.title}</label>
       <input
         id="player-seek"
-        className="h-1 w-full accent-primary"
+        className="h-1 w-full accent-brass"
         type="range"
         min={0}
         max={clock.duration || track.durationSeconds}
@@ -56,7 +56,7 @@ export function PlayerBar() {
           </button>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full bg-plum text-white"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-brass text-on-brass"
             aria-label={transport.isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
             onClick={togglePlayback}
           >
@@ -68,7 +68,7 @@ export function PlayerBar() {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 px-3 pb-2">
-        <button type="button" className="min-h-9 rounded-full px-3 text-sm font-semibold text-plum" onClick={cyclePlaybackRate}>
+        <button type="button" className="min-h-9 rounded-full px-3 text-sm font-semibold text-brass" onClick={cyclePlaybackRate}>
           Speed {transport.playbackRate}×
         </button>
         <button
@@ -93,7 +93,7 @@ export function PlayerBar() {
         <label className="ms-auto hidden items-center gap-2 text-xs text-muted md:flex">
           Volume
           <input
-            className="accent-primary"
+            className="accent-brass"
             type="range"
             min={0}
             max={1}
