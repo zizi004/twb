@@ -1,0 +1,18 @@
+import { existsSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { tracks } from '@/data/catalogue'
+
+describe('sample media', () => {
+  it('has an audio file for every catalogue track', () => {
+    for (const track of tracks) {
+      expect(existsSync(`public${track.audioSrc}`), track.id).toBe(true)
+    }
+  })
+
+  it('has the PWA icons and offline page', () => {
+    expect(existsSync('public/icons/icon-192.png')).toBe(true)
+    expect(existsSync('public/icons/icon-512.png')).toBe(true)
+    expect(existsSync('public/icons/icon-maskable-512.png')).toBe(true)
+    expect(existsSync('public/offline.html')).toBe(true)
+  })
+})

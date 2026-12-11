@@ -1,0 +1,60 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { renderAt } from '@/test/render'
+
+describe('listener journey', () => {
+  it('shows the home promise and opens Discover', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+    expect(await screen.findByRole('heading', { name: 'Find the sound.' })).toBeInTheDocument()
+    expect(screen.getAllByText(/sample catalogue/i).length).toBeGreaterThan(0)
+    await user.click(screen.getAllByRole('link', { name: 'Discover' })[0]!)
+    expect(await screen.findByRole('heading', { name: 'Discover' })).toBeInTheDocument()
+  })
+
+  it('finds a hymn from a lyric fragment', async () => {
+    const user = userEvent.setup()
+    renderAt('/search')
+    await user.type(await screen.findByRole('searchbox', { name: 'Search' }), 'when the water')
+    expect(await screen.findByText(/Lyric match/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Quiet Harbor' })).toBeInTheDocument()
+  })
+
+  it('shows a clear empty state when nothing matches', async () => {
+    const user = userEvent.setup()
+    renderAt('/search')
+    await user.type(await screen.findByRole('searchbox', { name: 'Search' }), 'zzzzqqq')
+    expect(await screen.findByRole('heading', { name: 'No matches' })).toBeInTheDocument()
+  })
+
+  it('starts playback from a track page', async () => {
+    const user = userEvent.setup()
+    renderAt('/listen/quiet-harbor')
+    await user.click(await screen.findByRole('button', { name: 'Play Quiet Harbor' }))
+    expect((await screen.findAllByRole('button', { name: 'Pause Quiet Harbor' })).length).toBeGreaterThan(0)
+  })
+
+  it('saves a track and lists it in the library', async () => {
+    const user = userEvent.setup()
+    renderAt('/listen/morning-mercy')
+    await user.click(await screen.findByRole('button', { name: 'Save Morning Mercy' }))
+    await user.click(screen.getAllByRole('link', { name: 'Library' })[0]!)
+    expect(await screen.findByRole('heading', { name: 'Saved' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Morning Mercy' })).toBeInTheDocument()
+  })
+
+  it('creates a playlist', async () => {
+    const user = userEvent.setup()
+    renderAt('/library')
+    await user.click(await screen.findByRole('button', { name: 'New playlist' }))
+    await user.type(screen.getByLabelText('Playlist name'), 'Sunday morning')
+    await user.click(screen.getByRole('button', { name: 'Create playlist' }))
+    expect(await screen.findByRole('link', { name: 'Sunday morning' })).toBeInTheDocument()
+  })
+
+  it('explains that accounts are not connected', async () => {
+    renderAt('/sign-in')
+    expect(await screen.findByText(/No Supabase project is connected/)).toBeInTheDocument()
+  })
+})

@@ -1,0 +1,107 @@
+import { getArtist, getChurch, getTracks } from '@/services/catalogue'
+import type { AudioItem, AudioKind } from '@/types/catalogue'
+import { normalizeText } from '@/lib/utils'
+
+export type SearchFilters = {
+  query: string
+  kind: AudioKind | 'all'
+  creator: string
+  period: 'any' | 'year' | 'older'
+}
+
+export type SearchMatch =
+  | 'title'
+  | 'artist'
+  | 'church'
+  | 'speaker'
+  | 'topic'
+  | 'scripture'
+  | 'lyrics'
+  | 'description'
+
+export type SearchHit = {
+  item: AudioItem
+  match: SearchMatch
+  snippet: string | null
+  score: number
+}
+
+const MATCH_LABEL: Record<SearchMatch, string> = {
+  title: 'Title match',
+  artist: 'Artist match',
+  church: 'Church match',
+  speaker: 'Speaker match',
+  topic: 'Topic match',
+  scripture: 'Scripture match',
+  lyrics: 'Lyric match',
+  description: 'Description match',
+}
+
+export function matchLabel(match: SearchMatch): string {
+  return MATCH_LABEL[match]
+}
+
+function lyricSnippet(lyrics: string, query: string): string | null {
+  const lines = lyrics.split('\n').map((line) => line.trim()).filter(Boolean)
+  const direct = lines.find((line) => normalizeText(line).includes(query))
+  if (direct) return direct
+  const words = query.split(' ').filter((word) => word.length > 2)
+  return lines.find((line) => words.some((word) => normalizeText(line).includes(word))) ?? null
+}
+
+function passesFilters(item: AudioItem, filters: SearchFilters, now: Date): boolean {
+  if (filters.kind !== 'all' && item.kind !== filters.kind) return false
+  if (filters.creator.startsWith('artist:') && item.artistId !== filters.creator.slice(7)) return false
+  if (filters.creator.startsWith('church:') && item.churchId !== filters.creator.slice(7)) return false
+
+  if (filters.period !== 'any') {
+    const published = new Date(`${item.publishedOn}T00:00:00`)
+    const ageMs = now.getTime() - published.getTime()
+    const yearMs = 1000 * 60 * 60 * 24 * 365
+    if (filters.period === 'year' && ageMs > yearMs) return false
+    if (filters.period === 'older' && ageMs <= yearMs) return false
+  }
+  return true
+}
+
+function scoreItem(item: AudioItem, query: string): SearchHit | null {
+  const artist = getArtist(item.artistId)?.name ?? ''
+  const church = item.churchId ? getChurch(item.churchId)?.name ?? '' : ''
+  const candidates: Array<{ match: SearchMatch; score: number; snippet: string | null }> = []
+
+  const add = (match: SearchMatch, text: string | null, score: number, snippet: string | null = null) => {
+    if (!text) return
+    if (normalizeText(text).includes(query)) candidates.push({ match, score, snippet })
+  }
+
+  add('title', item.title, 100)
+  add('artist', artist, 70)
+  add('speaker', item.speaker, 70)
+  add('church', church, 55)
+  add('topic', item.topics.join(' '), 60)
+  add('scripture', item.scripture.join(' '), 60)
+  if (item.lyrics && normalizeText(item.lyrics).includes(query)) {
+    candidates.push({ match: 'lyrics', score: 80, snippet: lyricSnippet(item.lyrics, query) })
+  }
+  add('description', item.description, 30)
+
+  const best = candidates.sort((a, b) => b.score - a.score)[0]
+  if (!best) return null
+  return { item, match: best.match, snippet: best.snippet, score: best.score }
+}
+
+export function searchCatalogue(filters: SearchFilters, now = new Date()): SearchHit[] {
+  const query = normalizeText(filters.query)
+  const pool = getTracks().filter((item) => passesFilters(item, filters, now))
+  if (!query) {
+    return pool
+      .slice()
+      .sort((a, b) => b.publishedOn.localeCompare(a.publishedOn))
+      .map((item) => ({ item, match: 'title' as const, snippet: null, score: 0 }))
+  }
+  if (query.length < 2) return []
+  return pool
+    .map((item) => scoreItem(item, query))
+    .filter((hit): hit is SearchHit => hit !== null)
+    .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title))
+}

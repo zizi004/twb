@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-plum: #40217c;
+  --color-plum-deep: #2c1654;
+  --color-primary: #6d3cc8;
+  --color-primary-hover: #5b2eaf;
+  --color-lavender: #f0eafe;
+  --color-lavender-deep: #e2d7fb;
+  --color-canvas: #faf9fc;
+  --color-ink: #201b2c;
+  --color-muted: #5c5668;
+  --color-line: #e4deef;
+  --color-success: #1f7a4d;
+  --color-danger: #9b2c2c;
+  --color-surface: #ffffff;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #e2d7fb;
+    color: #201b2c;
+  }
+}
+
+dialog {
+  margin: auto;
+  color: inherit;
+  max-width: calc(100% - 2rem);
+}
+
+dialog::backdrop {
+  background: rgb(32 27 44 / 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

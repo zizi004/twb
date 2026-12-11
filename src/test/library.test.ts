@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest'
+import { recommendForListener } from '@/services/recommendations'
+import { addTrackToPlaylist, createPlaylist, getLibrary, rememberListen, toggleFavorite } from '@/services/library-store'
+import { rankedTracks } from '@/services/charts'
+
+describe('library and recommendations', () => {
+  it('does not add the same track to a playlist twice', () => {
+    const playlistId = createPlaylist('Sunday', 'A short list')
+    addTrackToPlaylist(playlistId, 'quiet-harbor')
+    addTrackToPlaylist(playlistId, 'quiet-harbor')
+    expect(getLibrary().playlists[0]?.trackIds).toEqual(['quiet-harbor'])
+  })
+
+  it('explains a starter recommendation before any listening', () => {
+    const [first] = recommendForListener(getLibrary())
+    expect(first?.reason).toBe('A good place to start in the sample catalogue.')
+  })
+
+  it('explains a recommendation from a saved track', () => {
+    toggleFavorite('quiet-harbor')
+    const match = recommendForListener(getLibrary()).find((item) => item.reason.includes('Because you saved'))
+    expect(match?.reason).toContain('peace')
+  })
+
+  it('explains a recommendation after listening', () => {
+    rememberListen('quiet-harbor', 2)
+    const match = recommendForListener(getLibrary()).find((item) => item.reason.includes('Because you listened'))
+    expect(match?.item.artistId).toBe('amara-cole')
+    expect(match?.item.id).not.toBe('quiet-harbor')
+  })
+
+  it('changes sample chart order between the week and the month', () => {
+    const weekly = rankedTracks('weekly', ['song', 'worship'])[0]
+    const monthly = rankedTracks('monthly', ['song', 'worship'])[0]
+    expect(weekly?.item.id).not.toBe(monthly?.item.id)
+  })
+})
