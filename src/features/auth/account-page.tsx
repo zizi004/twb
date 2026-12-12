@@ -58,7 +58,7 @@ export function AccountPage() {
     <div className="mx-auto max-w-xl">
       <h1 className="text-3xl font-semibold tracking-tight">Account</h1>
       <p className="mt-2 text-sm text-muted">{auth.email}</p>
-      <p className="mt-1 text-sm text-muted">{roleLabel(auth.role)}</p>
+      <p className="mt-1 text-sm text-muted">{roleLabel(auth.role)} · {auth.plan === 'premium' ? 'Premium' : 'Free'}</p>
       <form
         className="mt-6 flex max-w-md flex-col gap-4"
         noValidate
@@ -85,6 +85,7 @@ export function AccountPage() {
       <div className="mt-8 flex flex-col items-start gap-2 text-sm">
         <Link to="/studio" className="font-semibold text-brass">Studio</Link>
         <Link to="/studio/earnings" className="font-semibold text-brass">Recorded earnings</Link>
+        {auth.role === 'admin' ? <Link to="/admin" className="font-semibold text-brass">Admin</Link> : null}
         {auth.role === 'admin' ? <Link to="/studio/review" className="font-semibold text-brass">Review queue</Link> : null}
       </div>
       <Button className="mt-4" variant="secondary" onClick={() => void signOut()}>Sign out</Button>

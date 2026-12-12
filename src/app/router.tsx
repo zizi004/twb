@@ -37,6 +37,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'studio', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/studio/studio-page'), 'StudioPage') },
       { path: 'studio/review', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/studio/review-page'), 'ReviewPage') },
       { path: 'studio/earnings', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/studio/earnings-page'), 'EarningsPage') },
+      { path: 'admin', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/admin/admin-page'), 'AdminPage') },
       { path: '*', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/not-found-page'), 'NotFoundPage') },
     ],
   },

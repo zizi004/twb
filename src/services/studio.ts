@@ -144,7 +144,7 @@ export async function readAudioDuration(file: File): Promise<number> {
   }
 }
 
-export async function submitAudio(input: SubmissionInput): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function submitAudio(input: SubmissionInput): Promise<{ ok: true; audioId: string } | { ok: false; message: string }> {
   const client = getSupabase()
   if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
   const extension = audioExtension(input.file)
@@ -201,7 +201,7 @@ export async function submitAudio(input: SubmissionInput): Promise<{ ok: true } 
     notes: '',
   })
   if (review.error) return fail(review.error)
-  return { ok: true }
+  return { ok: true, audioId }
 }
 
 export async function loadMyDrafts(userId: string): Promise<DraftRow[]> {

@@ -10,6 +10,7 @@ export type AuthState = {
   email: string | null
   displayName: string | null
   role: AccountRole | null
+  plan: 'free' | 'premium' | null
 }
 
 export type AuthResult = { ok: true; notice?: string } | { ok: false; message: string }
@@ -22,6 +23,7 @@ const localState: AuthState = {
   email: null,
   displayName: null,
   role: null,
+  plan: null,
 }
 
 let state: AuthState = isSupabaseConfigured()
@@ -60,10 +62,11 @@ async function applySession(session: Session | null) {
   const client = getSupabase()
   let displayName = session.user.email?.split('@')[0] ?? 'Listener'
   let role: AccountRole = 'listener'
+  let plan: 'free' | 'premium' = 'free'
   if (client) {
     const profile = await client
       .from('profiles')
-      .select('display_name, role')
+      .select('display_name, role, plan')
       .eq('id', session.user.id)
       .maybeSingle()
     if (profile.data && typeof profile.data.display_name === 'string' && profile.data.display_name) {
@@ -72,6 +75,7 @@ async function applySession(session: Session | null) {
     if (profile.data && typeof profile.data.role === 'string' && isRole(profile.data.role)) {
       role = profile.data.role
     }
+    if (profile.data && profile.data.plan === 'premium') plan = 'premium'
   }
   setState({
     status: 'signed-in',
@@ -79,6 +83,7 @@ async function applySession(session: Session | null) {
     email: session.user.email ?? null,
     displayName,
     role,
+    plan,
   })
 }
 

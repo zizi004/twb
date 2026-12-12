@@ -55,6 +55,7 @@ function StudioBody({ userId, role }: { userId: string; role: ReadyRole }) {
       </p>
       <p className="mt-3 text-sm">
         <Link to="/studio/earnings" className="font-semibold text-brass">Recorded earnings</Link>
+        {role === 'admin' ? <> · <Link to="/admin" className="font-semibold text-brass">Admin</Link></> : null}
         {role === 'admin' ? <> · <Link to="/studio/review" className="font-semibold text-brass">Review queue</Link></> : null}
       </p>
       {canSubmitAudio(role) ? <SubmitForm userId={userId} onSubmitted={() => setRevision((value) => value + 1)} /> : <ListenerPanel userId={userId} />}

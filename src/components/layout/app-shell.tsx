@@ -1,6 +1,7 @@
 import { Suspense, useSyncExternalStore } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { PlayerBar } from '@/components/audio/player-bar'
+import { AdSlot } from '@/components/content/ad-slot'
 import { BottomNav } from '@/components/layout/bottom-nav'
 import { Sidebar } from '@/components/layout/sidebar'
 import { PwaUpdate } from '@/components/pwa-update'
@@ -41,6 +42,7 @@ export function AppShell() {
         ) : null}
         <PwaUpdate />
         <main id="main" className={cn('px-4 py-6 md:px-8', hasTrack ? 'pb-64 md:pb-48' : 'pb-24 md:pb-10')}>
+          <AdSlot />
           <Suspense fallback={<LoadingState label="Loading page" />}>
             <Outlet />
           </Suspense>
