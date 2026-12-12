@@ -9,6 +9,13 @@ describe('sample media', () => {
     }
   })
 
+  it('has a cover photograph for every catalogue track', () => {
+    for (const track of tracks) {
+      expect(existsSync(`public/covers/${track.id}.jpg`), track.id).toBe(true)
+    }
+    expect(existsSync('public/covers/held-in-the-quiet.jpg')).toBe(true)
+  })
+
   it('has the PWA icons and offline page', () => {
     expect(existsSync('public/icons/icon-192.png')).toBe(true)
     expect(existsSync('public/icons/icon-512.png')).toBe(true)

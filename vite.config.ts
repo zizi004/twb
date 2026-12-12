@@ -158,7 +158,7 @@ export default defineConfig({
       },
       workbox: {
         // The app shell is cached. Audio files are left out on purpose.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,ico}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,ico}'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/\.netlify\/functions\//],
       },
