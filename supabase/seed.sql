@@ -20,7 +20,7 @@ insert into public.audio_items (
     'quiet-harbor', 'worship', 'Quiet Harbor',
     'A short worship song about trusting God when circumstances feel unsteady.',
     'amara-cole', 'harbor-light', null, 'English', array['peace', 'trust'], array['Psalm 46:1'],
-    8, '/audio/quiet-harbor.wav', '2026-02-12',
+    48, '/audio/quiet-harbor.wav', '2026-02-12',
     $lyrics$When the water rises, hold me still.
 You are the quiet harbor.
 I will trust your word until
@@ -31,7 +31,7 @@ the night becomes tomorrow.$lyrics$,
     'morning-mercy', 'hymn', 'Morning Mercy',
     'An original hymn about kindness that meets a person at the start of the day.',
     'mercy-lane-choir', 'st-brigid', null, 'English', array['gratitude', 'hope'], array['Lamentations 3:22'],
-    8, '/audio/morning-mercy.wav', '2025-11-03',
+    48, '/audio/morning-mercy.wav', '2025-11-03',
     $lyrics$Morning mercy, new and wide,
 meet me at the start of day.
 What the night has left behind,
@@ -42,7 +42,7 @@ let your kindness wash away.$lyrics$,
     'lamp-for-the-path', 'hymn', 'Lamp for the Path',
     'A hymn about needing enough light for the next step, not the whole road.',
     'mercy-lane-choir', 'st-brigid', null, 'English', array['guidance', 'trust'], array['Psalm 119:105'],
-    8, '/audio/lamp-for-the-path.wav', '2024-08-18',
+    48, '/audio/lamp-for-the-path.wav', '2024-08-18',
     $lyrics$A lamp before my feet,
 a word to light the way.
 I do not need the whole road,
@@ -53,7 +53,7 @@ only grace enough for today.$lyrics$,
     'we-bring-our-thanks', 'worship', 'We Bring Our Thanks',
     'A congregational song of thanks for daily mercy.',
     'grace-ibekwe', 'new-mercy', null, 'English', array['gratitude', 'worship'], array['Psalm 100:4'],
-    8, '/audio/we-bring-our-thanks.wav', '2026-05-01',
+    48, '/audio/we-bring-our-thanks.wav', '2026-05-01',
     $lyrics$We bring our thanks with open hands,
 for daily bread and mercy planned.
 Receive the song we came to sing,
@@ -64,7 +64,7 @@ and teach our hearts to rest again.$lyrics$,
     'still-small-voice', 'song', 'Still Small Voice',
     'A song about listening for God away from noise and hurry.',
     'amara-cole', 'harbor-light', null, 'English', array['peace', 'courage'], array['1 Kings 19:12'],
-    8, '/audio/still-small-voice.wav', '2026-09-14',
+    48, '/audio/still-small-voice.wav', '2026-09-14',
     $lyrics$Not in the noise, not in the rush,
 I hear a still small voice.
 It calls me out of fear and fuss
@@ -75,7 +75,7 @@ to make a quieter choice.$lyrics$,
     'tiens-moi-dans-la-paix', 'hymn', 'Tiens-moi dans la paix',
     'A French hymn about being held in peace.',
     'mercy-lane-choir', 'st-brigid', null, 'French', array['peace', 'trust'], array['John 14:27'],
-    8, '/audio/tiens-moi-dans-la-paix.wav', '2025-04-20',
+    48, '/audio/tiens-moi-dans-la-paix.wav', '2025-04-20',
     $lyrics$Tiens-moi dans la paix
 quand le jour est lourd.
 Ta parole reste vraie
@@ -86,7 +86,7 @@ jusqu'au bout du jour.$lyrics$,
     'courage-for-the-next-step', 'worship', 'Courage for the Next Step',
     'A worship song about asking for courage for one step, not a finished plan.',
     'grace-ibekwe', 'new-mercy', null, 'English', array['courage', 'fear'], array['Joshua 1:9'],
-    8, '/audio/courage-for-the-next-step.wav', '2026-10-02',
+    48, '/audio/courage-for-the-next-step.wav', '2026-10-02',
     $lyrics$Give me courage for the next step,
 not the map of every year.
 When my heart is loud with worry,
@@ -97,19 +97,19 @@ let your promise draw me near.$lyrics$,
     'a-word-for-weary-hearts', 'sermon', 'A Word for Weary Hearts',
     $desc$Pastor Elias Ward speaks to people who are tired of pretending they are fine, and points them to God's promise to strengthen and help them.$desc$,
     'elias-ward', 'harbor-light', 'Pastor Elias Ward', 'English', array['hope', 'courage', 'weariness'], array['Isaiah 41:10'],
-    8, '/audio/a-word-for-weary-hearts.wav', '2026-03-08', null, 'published'
+    48, '/audio/a-word-for-weary-hearts.wav', '2026-03-08', null, 'published'
   ),
   (
     'forgiveness-at-the-table', 'sermon', 'Forgiveness at the Table',
     'A sermon on forgiving as people who have been forgiven, without pretending that harm never happened.',
     'elias-ward', 'harbor-light', 'Pastor Elias Ward', 'English', array['forgiveness'], array['Matthew 6:14'],
-    8, '/audio/forgiveness-at-the-table.wav', '2026-06-22', null, 'published'
+    48, '/audio/forgiveness-at-the-table.wav', '2026-06-22', null, 'published'
   ),
   (
     'learning-to-wait', 'teaching', 'Learning to Wait',
     'A Bible teaching on waiting without going numb.',
     'ada-mensah', 'new-mercy', 'Ada Mensah', 'English', array['waiting', 'trust'], array['Lamentations 3:25'],
-    8, '/audio/learning-to-wait.wav', '2025-01-19', null, 'published'
+    48, '/audio/learning-to-wait.wav', '2025-01-19', null, 'published'
   );
 
 insert into public.audio_chapters (audio_id, title, start_seconds, position) values

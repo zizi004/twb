@@ -12,7 +12,7 @@ TWB Sound is a mobile-first Progressive Web App for discovering Christian music,
 - Hum or sing a melody to identify a song, hymn, or worship track in this catalogue. The recording stays on the device.
 - A player that keeps playing while you change pages. It supports play, pause, seek, next, previous, speed, shuffle, and repeat.
 - Save, follow, playlists, and listening position. Signed out, they stay on this device. Signed in, they are stored with the account.
-- Charts with a week and month toggle. Those lists use counts stored with the catalogue. A separate list shows play starts recorded by the app, one per person per day.
+- Charts with a week and month toggle. Both lists count play starts recorded by the app, one per person per day. They are not a certified chart.
 - Download a track onto this device and play it while offline. Saving shows progress, a failed save can be tried again, and Library shows how much audio is kept.
 - Installable PWA shell: manifest, service worker, and an offline page.
 - Studio for a creator, church, or admin to submit audio for review. A waiting submission's words can be corrected. The audio file stays the same, and this does not publish the track. An admin approves roles and publishes drafts. Recorded earnings are amounts an admin writes down. The app does not send payouts.
@@ -21,13 +21,13 @@ TWB Sound is a mobile-first Progressive Web App for discovering Christian music,
 
 ## Catalogue
 
-Artists, churches, lyrics, and audio live in the repository and in `supabase/seed.sql`. Scripture fields are citations. Chart rankings live in `src/data/charts.ts`. Recent searches stay in the browser. After sign-in, saves, follows, playlists, and listening position are stored with that account. They are copied from this device only when the account library is empty. Until then they stay on the device.
+Artists, churches, lyrics, and audio live in the repository and in `supabase/seed.sql`. Scripture fields are citations. Week and month charts count recorded play starts. Recent searches stay in the browser. After sign-in, saves, follows, playlists, and listening position are stored with that account. They are copied from this device only when the account library is empty. Until then they stay on the device.
 
 ## What comes next
 
 1. Sign in and take the admin role in Studio before other people use the public site. The first signed-in person can do that once, and only while no admin exists.
 2. A wider recognition service for humming, and a meaning model for feeling search. Both currently match this catalogue only.
-3. Longer catalogue audio. The pieces shipped with the app are 8 seconds. A submission can be longer, up to 8 MB.
+3. Publish this change, then set the ten published durations to 48 seconds so the public site matches the new audio files. Until then those rows stay at 8 seconds.
 
 ## Stack
 
@@ -136,11 +136,11 @@ Desktop install: open the production preview in Chrome or Edge and use the insta
 - Sign-in needs the two public Supabase values. They are set on the public site. Without them, saves stay in that browser. A signed-in library does not absorb saves already stored on a device when the account already has its own.
 - The first admin has not been taken. Sign in and use Studio before sharing the public site.
 - Roles exist in the database. The account screen shows the role and does not let a listener change it.
-- Audio clips are 8 seconds long.
+- Catalogue clips in this repository are 48 seconds. A new submission can be longer, up to 8 MB. The public site still has the previous files until this change is published.
 - Sermon and teaching pages include an approved summary, chapters, and transcript. A chapter starts playback at that moment.
 - Search and feelings match words and topics in the catalogue. A meaning model is not connected.
 - Humming matches songs, hymns, and worship in this catalogue. A wider recognition service is not connected.
-- Chart rankings are stored with the catalogue.
+- Week and month charts count recorded play starts, one per person per day. They are not a certified chart. A period with no plays stays empty.
 - The service worker caches the app shell. Chosen downloads are kept separately on the device and can play offline.
 - A submitted sermon does not receive a generated summary or transcript.
 - Volume is shown on wider screens because many phones keep volume on the hardware buttons.

@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
 import { resetDownloadsForTests } from '@/services/downloads'
+import { setPeriodPlaysForTests } from '@/services/listen-counts'
 import { resetLibraryForTests } from '@/services/library-store'
 import { resetPlayerForTests } from '@/services/player-store'
 
@@ -36,5 +37,6 @@ afterEach(() => {
   resetPlayerForTests()
   resetLibraryForTests()
   resetDownloadsForTests()
+  setPeriodPlaysForTests(null)
   localStorage.clear()
 })

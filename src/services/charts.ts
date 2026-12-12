@@ -1,34 +1,30 @@
-import { sampleListenCounts, type ChartPeriod } from '@/data/charts'
+import type { ChartPeriod } from '@/data/charts'
 import { getArtists, getTracks } from '@/services/catalogue'
 import type { Artist, AudioItem, AudioKind } from '@/types/catalogue'
 
 export type RankedTrack = {
   item: AudioItem
-  sampleListens: number
+  plays: number
 }
 
-export function sampleListensFor(period: ChartPeriod, trackId: string): number {
-  return sampleListenCounts[period][trackId as keyof (typeof sampleListenCounts)['weekly']] ?? 0
-}
-
-export function rankedTracks(period: ChartPeriod, kinds: AudioKind[], limit = 4): RankedTrack[] {
+export function rankedTracks(kinds: AudioKind[], counts: Record<string, number>, limit = 4): RankedTrack[] {
   return getTracks()
-    .filter((item) => kinds.includes(item.kind))
-    .map((item) => ({ item, sampleListens: sampleListensFor(period, item.id) }))
-    .sort((a, b) => b.sampleListens - a.sampleListens || a.item.title.localeCompare(b.item.title))
+    .filter((item) => kinds.includes(item.kind) && (counts[item.id] ?? 0) > 0)
+    .map((item) => ({ item, plays: counts[item.id] ?? 0 }))
+    .sort((a, b) => b.plays - a.plays || a.item.title.localeCompare(b.item.title))
     .slice(0, limit)
 }
 
-export function rankedArtists(period: ChartPeriod): Array<{ artist: Artist; sampleListens: number }> {
+export function rankedArtists(counts: Record<string, number>): Array<{ artist: Artist; plays: number }> {
   return getArtists()
     .map((artist) => ({
       artist,
-      sampleListens: getTracks()
+      plays: getTracks()
         .filter((track) => track.artistId === artist.id)
-        .reduce((total, track) => total + sampleListensFor(period, track.id), 0),
+        .reduce((total, track) => total + (counts[track.id] ?? 0), 0),
     }))
-    .filter((entry) => entry.sampleListens > 0)
-    .sort((a, b) => b.sampleListens - a.sampleListens || a.artist.name.localeCompare(b.artist.name))
+    .filter((entry) => entry.plays > 0)
+    .sort((a, b) => b.plays - a.plays || a.artist.name.localeCompare(b.artist.name))
 }
 
 export function newestTracks(limit = 4): AudioItem[] {
@@ -37,3 +33,5 @@ export function newestTracks(limit = 4): AudioItem[] {
     .sort((a, b) => b.publishedOn.localeCompare(a.publishedOn))
     .slice(0, limit)
 }
+
+export type { ChartPeriod }

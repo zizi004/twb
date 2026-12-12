@@ -3,76 +3,56 @@ import { Link } from 'react-router'
 import { TrackRow } from '@/components/content/track-row'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { initials } from '@/lib/utils'
-import { getChurches, getTrack } from '@/services/catalogue'
+import { getChurches } from '@/services/catalogue'
 import { newestTracks, rankedArtists, rankedTracks } from '@/services/charts'
-import { getListenCountVersion, getRecordedPlays, subscribeListenCounts } from '@/services/listen-counts'
+import { getListenCountVersion, getPeriodPlays, periodPlaysReady, subscribeListenCounts } from '@/services/listen-counts'
 import type { ChartPeriod } from '@/data/charts'
 
 export function ChartsPage() {
   usePageTitle('Charts')
   const [period, setPeriod] = useState<ChartPeriod>('weekly')
   useSyncExternalStore(subscribeListenCounts, getListenCountVersion, getListenCountVersion)
-  const recorded = getRecordedPlays()
-  const recordedRows = recorded
-    ? Object.entries(recorded)
-      .flatMap(([id, plays]) => {
-        const item = getTrack(id)
-        return item && plays > 0 ? [{ item, plays }] : []
-      })
-      .sort((a, b) => b.plays - a.plays || a.item.title.localeCompare(b.item.title))
-    : []
-  const songs = rankedTracks(period, ['song', 'worship'])
-  const hymns = rankedTracks(period, ['hymn'])
-  const messages = rankedTracks(period, ['sermon', 'teaching'])
-  const artists = rankedArtists(period)
+  const ready = periodPlaysReady()
+  const counts = getPeriodPlays(period)
+  const songs = rankedTracks(['song', 'worship'], counts)
+  const hymns = rankedTracks(['hymn'], counts)
+  const messages = rankedTracks(['sermon', 'teaching'], counts)
+  const artists = rankedArtists(counts)
   const newest = newestTracks()
 
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight">Charts</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
-        The week and month lists use counts stored with the catalogue. They are not a live ranking.
+        This week and this month count play starts recorded by the app, one per person per day. This is not a certified chart.
       </p>
+      <div className="mt-4 flex gap-2">
+        <button type="button" className={periodButton(period === 'weekly')} aria-pressed={period === 'weekly'} onClick={() => setPeriod('weekly')}>This week</button>
+        <button type="button" className={periodButton(period === 'monthly')} aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>This month</button>
+      </div>
+      {ready ? null : <p className="mt-4 text-sm text-muted">Play starts for this period are not loaded yet.</p>}
+      <ChartList title="Trending songs" rows={songs} ready={ready} />
+      <ChartList title="Popular hymns" rows={hymns} ready={ready} />
+      <ChartList title="Popular sermons and teachings" rows={messages} ready={ready} />
+
       <section className="mt-8">
-        <h2 className="text-lg font-semibold">Recorded play starts</h2>
-        <p className="mt-2 text-sm text-muted">One play start is recorded per person per day. This is not a certified chart.</p>
-        {recordedRows.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">No play starts have been recorded yet.</p>
+        <h2 className="text-lg font-semibold">Trending artists</h2>
+        {artists.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">{ready ? 'No play starts in this period.' : 'Waiting for recorded play starts.'}</p>
         ) : (
-          <ol className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
-            {recordedRows.map((row, index) => (
-              <li key={row.item.id} className="flex items-center gap-2 border-b border-line last:border-b-0">
-                <span className="w-8 ps-3 text-sm font-semibold text-muted">{index + 1}</span>
+          <ol className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+            {artists.map((entry, index) => (
+              <li key={entry.artist.id} className="flex items-center gap-3 px-3 py-3">
+                <span className="w-6 text-sm font-semibold text-muted">{index + 1}</span>
+                <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-soft text-xs font-semibold text-brass">{initials(entry.artist.name)}</span>
                 <div className="min-w-0 flex-1">
-                  <TrackRow item={row.item} queue={recordedRows.map((entry) => entry.item)} meta={`${row.plays.toLocaleString('en')} play starts`} />
+                  <Link to={`/artists/${entry.artist.id}`} className="font-semibold hover:text-brass">{entry.artist.name}</Link>
+                  <p className="text-xs text-muted">{entry.plays.toLocaleString('en')} play starts</p>
                 </div>
               </li>
             ))}
           </ol>
         )}
-      </section>
-      <div className="mt-4 flex gap-2">
-        <button type="button" className={periodButton(period === 'weekly')} aria-pressed={period === 'weekly'} onClick={() => setPeriod('weekly')}>This week</button>
-        <button type="button" className={periodButton(period === 'monthly')} aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>This month</button>
-      </div>
-      <ChartList title="Trending songs" rows={songs} />
-      <ChartList title="Popular hymns" rows={hymns} />
-      <ChartList title="Popular sermons and teachings" rows={messages} />
-
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold">Trending artists</h2>
-        <ol className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-          {artists.map((entry, index) => (
-            <li key={entry.artist.id} className="flex items-center gap-3 px-3 py-3">
-              <span className="w-6 text-sm font-semibold text-muted">{index + 1}</span>
-              <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-soft text-xs font-semibold text-brass">{initials(entry.artist.name)}</span>
-              <div className="min-w-0 flex-1">
-                <Link to={`/artists/${entry.artist.id}`} className="font-semibold hover:text-brass">{entry.artist.name}</Link>
-                <p className="text-xs text-muted">{entry.sampleListens.toLocaleString('en')} stored listens</p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </section>
 
       <section className="mt-8">
@@ -106,20 +86,24 @@ function periodButton(active: boolean): string {
     : 'min-h-11 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink'
 }
 
-function ChartList({ title, rows }: { title: string; rows: ReturnType<typeof rankedTracks> }) {
+function ChartList({ title, rows, ready }: { title: string; rows: ReturnType<typeof rankedTracks>; ready: boolean }) {
   return (
     <section className="mt-8">
       <h2 className="text-lg font-semibold">{title}</h2>
-      <ol className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
-        {rows.map((row, index) => (
-          <li key={row.item.id} className="flex items-center gap-2 border-b border-line last:border-b-0">
-            <span className="w-8 ps-3 text-sm font-semibold text-muted">{index + 1}</span>
-            <div className="min-w-0 flex-1">
-              <TrackRow item={row.item} queue={rows.map((entry) => entry.item)} meta={`${row.sampleListens.toLocaleString('en')} stored listens`} />
-            </div>
-          </li>
-        ))}
-      </ol>
+      {rows.length === 0 ? (
+        <p className="mt-3 text-sm text-muted">{ready ? 'No play starts in this period.' : 'Waiting for recorded play starts.'}</p>
+      ) : (
+        <ol className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
+          {rows.map((row, index) => (
+            <li key={row.item.id} className="flex items-center gap-2 border-b border-line last:border-b-0">
+              <span className="w-8 ps-3 text-sm font-semibold text-muted">{index + 1}</span>
+              <div className="min-w-0 flex-1">
+                <TrackRow item={row.item} queue={rows.map((entry) => entry.item)} meta={`${row.plays.toLocaleString('en')} play starts`} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }

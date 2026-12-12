@@ -7,7 +7,6 @@ import { useLibrary } from '@/hooks/use-library'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { initials } from '@/lib/utils'
 import { getArtist, tracksForArtist } from '@/services/catalogue'
-import { sampleListensFor } from '@/services/charts'
 import { getListenCountVersion, recordedTotal, subscribeListenCounts } from '@/services/listen-counts'
 import { toggleArtistFollow } from '@/services/library-store'
 
@@ -24,7 +23,6 @@ export function ArtistPage() {
 
   const tracks = tracksForArtist(artist.id)
   const recorded = recordedTotal(tracks.map((track) => track.id))
-  const stored = tracks.reduce((total, track) => total + sampleListensFor('monthly', track.id), 0)
   const following = library.artistFollows.includes(artist.id)
 
   return (
@@ -40,7 +38,7 @@ export function ArtistPage() {
       <p className="mt-3 text-sm text-muted">
         {recorded > 0
           ? `${recorded.toLocaleString('en')} play starts recorded in the app`
-          : `${stored.toLocaleString('en')} stored listens this month`}
+          : 'No play starts recorded yet.'}
       </p>
       <Button className="mt-4" variant={following ? 'secondary' : 'primary'} aria-pressed={following} onClick={() => toggleArtistFollow(artist.id)}>
         {following ? 'Following' : 'Follow'}

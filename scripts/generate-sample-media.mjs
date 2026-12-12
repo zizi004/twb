@@ -12,7 +12,7 @@ import { melodyScores } from '../src/data/melody-scores.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SAMPLE_RATE = 22050
-const DURATION = 8
+const DURATION = 48
 const SCALE = [0, 2, 4, 5, 7, 9, 11]
 
 const pieces = melodyScores.map((score) => ({
@@ -42,16 +42,23 @@ function render(piece) {
     { time: 0, dur: DURATION, freq: midiToFreq(piece.root - 5), gain: piece.droneGain * 0.6, held: true },
   ]
 
-  piece.notes.forEach((degree, index) => {
-    if (degree === null) return
-    events.push({
-      time: index * piece.step,
-      dur: piece.step * 0.95,
-      freq: midiToFreq(degreeToMidi(piece.root, degree)),
-      gain: piece.melodyGain,
-      held: false,
+  const phrase = piece.notes.length * piece.step
+  const loops = Math.ceil(DURATION / phrase)
+  for (let loop = 0; loop < loops; loop += 1) {
+    const start = loop * phrase
+    piece.notes.forEach((degree, index) => {
+      if (degree === null) return
+      const time = start + index * piece.step
+      if (time >= DURATION) return
+      events.push({
+        time,
+        dur: Math.min(piece.step * 0.95, DURATION - time),
+        freq: midiToFreq(degreeToMidi(piece.root, degree)),
+        gain: piece.melodyGain,
+        held: false,
+      })
     })
-  })
+  }
 
   for (let i = 0; i < length; i += 1) {
     const t = i / SAMPLE_RATE

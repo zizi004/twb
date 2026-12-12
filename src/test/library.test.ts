@@ -63,9 +63,10 @@ describe('library and recommendations', () => {
     expect(kept.library.recentSearches).toEqual(['peace'])
   })
 
-  it('changes sample chart order between the week and the month', () => {
-    const weekly = rankedTracks('weekly', ['song', 'worship'])[0]
-    const monthly = rankedTracks('monthly', ['song', 'worship'])[0]
-    expect(weekly?.item.id).not.toBe(monthly?.item.id)
+  it('ranks songs from the play counts it is given', () => {
+    const weekly = rankedTracks(['song', 'worship'], { 'quiet-harbor': 2, 'we-bring-our-thanks': 1 })[0]
+    const monthly = rankedTracks(['song', 'worship'], { 'quiet-harbor': 1, 'we-bring-our-thanks': 4 })[0]
+    expect(weekly?.item.id).toBe('quiet-harbor')
+    expect(monthly?.item.id).toBe('we-bring-our-thanks')
   })
 })

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DraftCorrector } from '@/features/studio/studio-page'
 import { getTrack } from '@/services/catalogue'
 import { formatStoredSize, getDownloads, rememberDownloadRecord, saveDownload } from '@/services/downloads'
+import { setPeriodPlaysForTests } from '@/services/listen-counts'
 import { renderAt } from '@/test/render'
 
 describe('downloads and studio', () => {
@@ -58,11 +59,17 @@ describe('downloads and studio', () => {
     expect(screen.queryByRole('button', { name: 'Submit for review' })).not.toBeInTheDocument()
   })
 
-  it('says chart lists are stored counts', async () => {
+  it('ranks the week from recorded play starts', async () => {
+    setPeriodPlaysForTests({ weekly: { 'quiet-harbor': 2 }, monthly: {} })
     renderAt('/charts')
-    expect(await screen.findByText(/stored with the catalogue/i)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Recorded play starts' })).toBeInTheDocument()
-    expect(screen.getByText(/No play starts have been recorded yet/i)).toBeInTheDocument()
+    expect(await screen.findAllByText(/2 play starts/i)).not.toHaveLength(0)
+    expect(screen.queryByText(/not loaded yet/i)).not.toBeInTheDocument()
+  })
+
+  it('explains that charts count recorded play starts', async () => {
+    renderAt('/charts')
+    expect(await screen.findByText(/one per person per day/i)).toBeInTheDocument()
+    expect(screen.getByText(/not loaded yet/i)).toBeInTheDocument()
   })
 
   it('offers a download from a track page', async () => {
