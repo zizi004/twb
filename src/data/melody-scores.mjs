@@ -14,4 +14,8 @@ export const melodyScores = [
   { id: 'a-word-for-weary-hearts', kind: 'sermon', root: 48, step: 0.95, melodyGain: 0.09, droneGain: 0.07, notes: [0, 2, 4, 2, 0, 4, 2, 0] },
   { id: 'forgiveness-at-the-table', kind: 'sermon', root: 50, step: 0.85, melodyGain: 0.09, droneGain: 0.07, notes: [4, 2, 0, 2, 5, 4, 2, 0] },
   { id: 'learning-to-wait', kind: 'teaching', root: 53, step: 0.75, melodyGain: 0.1, droneGain: 0.06, notes: [0, 0, 2, 4, 2, 0, 5, 4, 2, 0] },
+  { id: 'rivers-of-mercy', kind: 'worship', root: 67, step: 0.62, melodyGain: 0.16, droneGain: 0.04, notes: [4, 7, 9, 7, 4, 2, 0, 2, 4, 7, 4, 0, 2, 4, 2, 0] },
+  { id: 'worthy-of-praise', kind: 'worship', root: 69, step: 0.58, melodyGain: 0.16, droneGain: 0.04, notes: [0, 0, 7, 7, 5, 4, 2, 4, 0, 4, 7, 9, 7, 5, 4, 0] },
+  { id: 'great-is-your-love', kind: 'hymn', root: 55, step: 0.66, melodyGain: 0.15, droneGain: 0.04, notes: [2, 2, 4, 2, 0, -2, 0, 2, 4, 5, 4, 2, 0, 2, 4, 2] },
+  { id: 'here-in-your-presence', kind: 'song', root: 63, step: 0.7, melodyGain: 0.14, droneGain: 0.04, notes: [7, 5, 4, 2, 0, 2, 4, 5, 4, 2, 0, 0, 2, 0, -2, 0] },
 ]

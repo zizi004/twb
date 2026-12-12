@@ -23,6 +23,10 @@ const lyrics = {
   'still-small-voice': 'Not in the noise, not in the rush, I hear a still small voice. It calls me out of fear and fuss to make a quieter choice.',
   'tiens-moi-dans-la-paix': 'Tiens-moi dans la paix quand le jour est lourd. Ta parole reste vraie jusqu au bout du jour.',
   'courage-for-the-next-step': 'Give me courage for the next step, not the map of every year. When my heart is loud with worry, let your promise draw me near.',
+  'rivers-of-mercy': 'Mercy flowing like a river, new with every morning light. I will wade into the water and trust you through the night.',
+  'worthy-of-praise': 'You are worthy of the praise we bring, hearts awake and voices rising. Every breath becomes an offering. You are worthy of the song we sing.',
+  'great-is-your-love': 'Great is your love, wider than the sky, faithful and sure when the road is long. We will remember and we will lift you high. Great is your love, and your love is strong.',
+  'here-in-your-presence': 'Here in your presence I can breathe. The hurry fades, the noise grows thin. I lay the day down at your feet and let your peace come in again.',
 }
 
 const styles = {
@@ -33,6 +37,10 @@ const styles = {
   'still-small-voice': 'solo',
   'tiens-moi-dans-la-paix': 'choir',
   'courage-for-the-next-step': 'praise',
+  'rivers-of-mercy': 'band',
+  'worthy-of-praise': 'band',
+  'great-is-your-love': 'band',
+  'here-in-your-presence': 'band',
 }
 
 const spoken = {
@@ -152,15 +160,60 @@ function addPulse(samples, time, praise) {
   }
 }
 
+function addTone(samples, start, length, freq, gain, decay) {
+  for (let i = 0; i < length; i += 1) {
+    const at = start + i
+    if (at < 0 || at >= samples.length) continue
+    const env = Math.exp(-i / (SR * decay))
+    samples[at] += Math.sin(2 * Math.PI * freq * (i / SR)) * env * gain
+  }
+}
+
+function addBandBeat(samples, time, beat, degree, root) {
+  const start = Math.floor(time * SR)
+  if (beat % 2 === 0) {
+    const length = Math.floor(0.16 * SR)
+    for (let i = 0; i < length; i += 1) {
+      const at = start + i
+      if (at < 0 || at >= samples.length) continue
+      const env = Math.exp(-i / (SR * 0.04))
+      const freq = 120 * Math.exp(-i / (SR * 0.05))
+      samples[at] += Math.sin(2 * Math.PI * freq * (i / SR)) * env * 0.55
+    }
+  } else {
+    const length = Math.floor(0.12 * SR)
+    for (let i = 0; i < length; i += 1) {
+      const at = start + i
+      if (at < 0 || at >= samples.length) continue
+      const env = Math.exp(-i / (SR * 0.03))
+      samples[at] += (Math.random() * 2 - 1) * env * 0.12
+    }
+  }
+  const hatLength = Math.floor(0.03 * SR)
+  for (let i = 0; i < hatLength; i += 1) {
+    const at = start + i
+    if (at < 0 || at >= samples.length) continue
+    samples[at] += (Math.random() * 2 - 1) * (1 - i / hatLength) * 0.05
+  }
+  const bass = midiToFreq(degreeToMidi(root, degree) - 12)
+  addTone(samples, start, Math.floor(0.4 * SR), bass, 0.28, 0.18)
+  if (beat % 4 === 0) {
+    for (const chordDegree of [degree, degree + 2, degree + 4]) {
+      addTone(samples, start, Math.floor(0.9 * SR), midiToFreq(degreeToMidi(root, chordDegree)), 0.07, 0.55)
+    }
+  }
+}
+
 function renderSong(score) {
   const length = SR * DURATION
   const samples = new Float32Array(length)
   const style = styles[score.id] ?? 'solo'
+  const band = style === 'band'
   const syllables = syllabify(lyrics[score.id] ?? '')
   const phrase = score.notes.length * score.step
   const loops = Math.ceil(DURATION / phrase)
   let syllableIndex = 0
-  const voices = style === 'choir' ? [-0.012, -0.004, 0.005, 0.014] : style === 'praise' ? [-0.008, 0, 0.009] : [-0.004, 0.005]
+  const voices = band || style === 'praise' ? [-0.008, 0, 0.009] : style === 'choir' ? [-0.012, -0.004, 0.005, 0.014] : [-0.004, 0.005]
 
   for (let loop = 0; loop < loops; loop += 1) {
     score.notes.forEach((degree, index) => {
@@ -175,18 +228,21 @@ function renderSong(score) {
         addSung(samples, start, noteLength, freq, syllable.vowel, voiceIndex === 0 ? 0.72 : 0.28, detune)
       })
       const harmony = midiToFreq(degreeToMidi(score.root, degree - 2))
-      addSung(samples, start, noteLength, harmony, 'ah', style === 'solo' ? 0.12 : 0.22, 0.01)
-      if (style !== 'solo' && index % 4 === 0) addPulse(samples, time, style === 'praise')
+      addSung(samples, start, noteLength, harmony, 'ah', style === 'solo' ? 0.12 : 0.18, 0.01)
+      if (band) addBandBeat(samples, time, index, degree, score.root)
+      else if (style !== 'solo' && index % 4 === 0) addPulse(samples, time, style === 'praise')
     })
   }
 
-  for (let i = 0; i < length; i += 1) {
-    const time = i / SR
-    const root = midiToFreq(score.root - 12)
-    const swell = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.08 * time)
-    const organ = Math.sin(2 * Math.PI * root * time) + 0.35 * Math.sin(2 * Math.PI * root * 2 * time)
-    const fifth = Math.sin(2 * Math.PI * midiToFreq(score.root - 5) * time)
-    samples[i] += (organ * 0.045 + fifth * 0.03) * (0.75 + swell * 0.25)
+  if (!band) {
+    for (let i = 0; i < length; i += 1) {
+      const time = i / SR
+      const root = midiToFreq(score.root - 12)
+      const swell = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.08 * time)
+      const organ = Math.sin(2 * Math.PI * root * time) + 0.35 * Math.sin(2 * Math.PI * root * 2 * time)
+      const fifth = Math.sin(2 * Math.PI * midiToFreq(score.root - 5) * time)
+      samples[i] += (organ * 0.045 + fifth * 0.03) * (0.75 + swell * 0.25)
+    }
   }
   return reverb(samples)
 }

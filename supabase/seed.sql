@@ -110,6 +110,50 @@ let your promise draw me near.$lyrics$,
     'A Bible teaching on waiting without going numb.',
     'ada-mensah', 'new-mercy', 'Ada Mensah', 'English', array['waiting', 'trust'], array['Lamentations 3:25'],
     48, '/audio/learning-to-wait.wav', '2025-01-19', null, 'published'
+  ),
+  (
+    'rivers-of-mercy', 'worship', 'Rivers of Mercy',
+    'A worship song about mercy that meets a person again at the start of the day.',
+    'amara-cole', 'harbor-light', null, 'English', array['gratitude', 'hope'], array['Lamentations 3:22'],
+    48, '/audio/rivers-of-mercy.wav', '2026-11-02',
+    $lyrics$Mercy flowing like a river,
+new with every morning light.
+I will wade into the water
+and trust you through the night.$lyrics$,
+    'published'
+  ),
+  (
+    'worthy-of-praise', 'worship', 'Worthy of Praise',
+    'A congregational song of praise, with the room singing together.',
+    'grace-ibekwe', 'new-mercy', null, 'English', array['worship', 'gratitude'], array['Psalm 150:6'],
+    48, '/audio/worthy-of-praise.wav', '2026-11-18',
+    $lyrics$You are worthy of the praise we bring,
+hearts awake and voices rising.
+Every breath becomes an offering.
+You are worthy of the song we sing.$lyrics$,
+    'published'
+  ),
+  (
+    'great-is-your-love', 'hymn', 'Great Is Your Love',
+    'A hymn about a love wider than the road in front of us.',
+    'mercy-lane-choir', 'st-brigid', null, 'English', array['hope', 'trust'], array['Psalm 36:5'],
+    48, '/audio/great-is-your-love.wav', '2026-08-09',
+    $lyrics$Great is your love, wider than the sky,
+faithful and sure when the road is long.
+We will remember and we will lift you high.
+Great is your love, and your love is strong.$lyrics$,
+    'published'
+  ),
+  (
+    'here-in-your-presence', 'song', 'Here in Your Presence',
+    'A quiet song about laying the day down and finding peace.',
+    'amara-cole', 'harbor-light', null, 'English', array['peace', 'worship'], array['Psalm 16:11'],
+    48, '/audio/here-in-your-presence.wav', '2026-12-01',
+    $lyrics$Here in your presence I can breathe.
+The hurry fades, the noise grows thin.
+I lay the day down at your feet
+and let your peace come in again.$lyrics$,
+    'published'
   );
 
 insert into public.audio_chapters (audio_id, title, start_seconds, position) values
@@ -148,6 +192,10 @@ select id, case id
   when 'still-small-voice' then 'Amara Cole'
   when 'tiens-moi-dans-la-paix' then 'Mercy Lane Choir'
   when 'courage-for-the-next-step' then 'Grace Ibekwe'
+  when 'rivers-of-mercy' then 'Amara Cole'
+  when 'worthy-of-praise' then 'Grace Ibekwe'
+  when 'great-is-your-love' then 'Mercy Lane Choir'
+  when 'here-in-your-presence' then 'Amara Cole'
   when 'a-word-for-weary-hearts' then 'Pastor Elias Ward'
   when 'forgiveness-at-the-table' then 'Pastor Elias Ward'
   else 'Ada Mensah'

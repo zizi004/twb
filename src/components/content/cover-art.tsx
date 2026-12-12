@@ -17,6 +17,10 @@ const covers: Record<string, string> = {
   'forgiveness-at-the-table': '/covers/forgiveness-at-the-table.jpg',
   'learning-to-wait': '/covers/learning-to-wait.jpg',
   'held-in-the-quiet': '/covers/held-in-the-quiet.jpg',
+  'rivers-of-mercy': '/covers/rivers-of-mercy.jpg',
+  'worthy-of-praise': '/covers/worthy-of-praise.jpg',
+  'great-is-your-love': '/covers/great-is-your-love.jpg',
+  'here-in-your-presence': '/covers/here-in-your-presence.jpg',
 }
 
 function paletteIndex(seed: string): number {
