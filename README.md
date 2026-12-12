@@ -9,7 +9,7 @@ TWB Sound is a mobile-first Progressive Web App for discovering Christian music,
 - Home, Discover, Search, Charts, and Library.
 - Search by title, artist, church, topic, Scripture reference, lyrics, or a line from a transcript.
 - Find by feeling. Songs and messages are listed separately. Matches are ranked by a meaning model prepared for this catalogue. A wider recognition service is not called.
-- Hum or sing a melody to identify a song, hymn, or worship track in this catalogue. The recording stays on the device.
+- Hum or sing a melody. A close melody in this catalogue is matched on the device. If nothing here is close, and the recognition service is connected, the clip is sent to name music outside this catalogue, then discarded. Those outside names cannot be played here.
 - A player that keeps playing while you change pages. It supports play, pause, seek, next, previous, speed, shuffle, and repeat.
 - Save, follow, playlists, and listening position. Signed out, they stay on this device. Signed in, they are stored with the account.
 - Charts with a week and month toggle. Both lists count play starts recorded by the app, one per person per day. They are not a certified chart.
@@ -26,7 +26,7 @@ Artists, churches, lyrics, and audio live in the repository and in `supabase/see
 ## What comes next
 
 1. The admin account is `keeper@twbsound.app`. Held in the Quiet has been published from the review queue.
-2. A wider recognition service for humming. It still matches only this catalogue. Feeling search ranks this catalogue with a meaning model and does not call out to a service.
+2. Feeling search ranks this catalogue with a meaning model and does not call out to a service. Humming can name music outside this catalogue only when the recognition service keys are set.
 
 ## Stack
 
@@ -86,7 +86,9 @@ copy .env.example .env
 | `VITE_AUTH0_DOMAIN` | Google sign-in button | Yes |
 | `VITE_AUTH0_CLIENT_ID` | Google sign-in button | Yes, this is the public client id |
 | `SUPABASE_SERVICE_ROLE_KEY` | `social-session` function only | No |
-| Provider API keys | Future server functions only | No |
+| `ACRCLOUD_HOST` | `recognize-hum` function only | No |
+| `ACRCLOUD_ACCESS_KEY` | `recognize-hum` function only | No |
+| `ACRCLOUD_ACCESS_SECRET` | `recognize-hum` function only | No |
 
 A fresh copy leaves the public values blank and keeps listening from the built-in catalogue. This project's public site already has those two values in the Netlify dashboard. Do not put private keys in any `VITE_` variable. Do not commit `.env`. Do not mark the publishable key as a Netlify secret, because the browser build includes it.
 
@@ -142,7 +144,7 @@ Desktop install: open the production preview in Chrome or Edge and use the insta
 - Catalogue clips are 48 seconds. A new submission can be longer, up to 8 MB.
 - Sermon and teaching pages include an approved summary, chapters, and transcript. A chapter starts playback at that moment.
 - Feeling search ranks this catalogue with a meaning model. It does not call a service when you search.
-- Humming matches songs, hymns, and worship in this catalogue. A wider recognition service is not connected.
+- Humming matches songs, hymns, and worship in this catalogue on the device. A close match stays there. If nothing here is close, the `recognize-hum` function can ask a humming catalogue outside TWB Sound. That needs the three server values. An outside name is shown and cannot be played here. Feeling search does not use that service.
 - Week and month charts count recorded play starts, one per person per day. They are not a certified chart. A period with no plays stays empty.
 - The service worker caches the app shell. Chosen downloads are kept separately on the device and can play offline.
 - A submitted sermon does not receive a generated summary or transcript.
