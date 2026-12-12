@@ -6,7 +6,7 @@ export function NotFoundPage() {
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="text-3xl font-semibold tracking-tight">Page not found</h1>
-      <p className="mt-3 text-sm leading-6 text-muted">That address is not part of TWB Sound.</p>
+      <p className="mt-3 text-sm leading-6 text-muted">That page is not here.</p>
       <Link to="/" className="mt-6 inline-flex font-semibold text-brass">Go home</Link>
     </div>
   )

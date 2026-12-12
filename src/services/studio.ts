@@ -80,7 +80,7 @@ function fail(error: { message: string }): { ok: false; message: string } {
 
 export async function claimFirstAdmin(): Promise<{ ok: true } | { ok: false; message: string }> {
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   const { error } = await client.rpc('claim_first_admin')
   if (error) {
     if (/already exists/i.test(error.message)) return { ok: false, message: 'An admin already exists.' }
@@ -92,7 +92,7 @@ export async function claimFirstAdmin(): Promise<{ ok: true } | { ok: false; mes
 
 export async function requestRole(userId: string, requestedRole: 'creator' | 'church', note: string): Promise<{ ok: true } | { ok: false; message: string }> {
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   const { error } = await client.from('role_requests').insert({
     user_id: userId,
     requested_role: requestedRole,
@@ -108,7 +108,7 @@ export async function requestRole(userId: string, requestedRole: 'creator' | 'ch
 
 async function ensureArtist(name: string): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   const id = slugId(name)
   const existing = await client.from('artists').select('id').eq('id', id).maybeSingle()
   if (existing.data && typeof existing.data.id === 'string') return { ok: true, id: existing.data.id }
@@ -146,7 +146,7 @@ export async function readAudioDuration(file: File): Promise<number> {
 
 export async function submitAudio(input: SubmissionInput): Promise<{ ok: true; audioId: string } | { ok: false; message: string }> {
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   const extension = audioExtension(input.file)
   if (!extension) return { ok: false, message: 'Use a WAV, MP3, M4A, WebM, OGG, or AAC file.' }
   const artist = await ensureArtist(input.artistName)
@@ -252,7 +252,7 @@ function textList(value: unknown): string {
 
 export async function updateDraft(audioId: string, input: DraftText): Promise<{ ok: true } | { ok: false; message: string }> {
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   const payload = draftUpdate(input)
   if (!payload) return { ok: false, message: 'Check the title, description, and language, then try again.' }
   const updated = await client
@@ -315,7 +315,7 @@ export async function loadReviewQueue(): Promise<{ requests: RoleRequestRow[]; r
 
 export async function decideRole(requestId: number, userId: string, role: 'creator' | 'church', approve: boolean): Promise<{ ok: true } | { ok: false; message: string }> {
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   if (approve) {
     const updated = await client.from('profiles').update({ role }).eq('id', userId)
     if (updated.error) return fail(updated.error)
@@ -327,7 +327,7 @@ export async function decideRole(requestId: number, userId: string, role: 'creat
 
 export async function decideAudio(reviewId: number, audioId: string, reviewerId: string, approve: boolean): Promise<{ ok: true } | { ok: false; message: string }> {
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   if (approve) {
     const today = new Date().toISOString().slice(0, 10)
     const published = await client.from('audio_items').update({ status: 'published', published_on: today }).eq('id', audioId)
@@ -392,7 +392,7 @@ export async function recordEarning(input: {
   note: string
 }): Promise<{ ok: true } | { ok: false; message: string }> {
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   const { error } = await client.from('earnings').insert({
     user_id: input.userId,
     period_label: input.periodLabel,

@@ -3,7 +3,7 @@ import { auth0Config, isAuth0Configured } from '@/lib/config'
 import { getSupabase } from '@/lib/supabase'
 import type { AuthResult } from '@/services/auth-store'
 
-const unavailable = 'Accounts are not connected on this site yet. You can keep listening.'
+const unavailable = 'Accounts are not connected.'
 const unfinished = 'Google sign-in did not finish. Try again.'
 
 let client: Auth0Client | null = null

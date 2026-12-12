@@ -19,7 +19,7 @@ describe('downloads and studio', () => {
     })
     renderAt('/library')
     expect(await screen.findByRole('heading', { name: 'Downloads' })).toBeInTheDocument()
-    expect(screen.getByText(/2\.0 KB is kept here/i)).toBeInTheDocument()
+    expect(screen.getByText(/2\.0 KB/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Quiet Harbor' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Remove' }))
     expect(screen.getByRole('heading', { name: 'No downloads' })).toBeInTheDocument()
@@ -62,14 +62,15 @@ describe('downloads and studio', () => {
   it('ranks the week from recorded play starts', async () => {
     setPeriodPlaysForTests({ weekly: { 'quiet-harbor': 2 }, monthly: {} })
     renderAt('/charts')
-    expect(await screen.findAllByText(/2 play starts/i)).not.toHaveLength(0)
+    expect(await screen.findAllByText('2')).not.toHaveLength(0)
     expect(screen.queryByText(/not loaded yet/i)).not.toBeInTheDocument()
   })
 
-  it('explains that charts count recorded play starts', async () => {
+  it('shows week and month charts', async () => {
     renderAt('/charts')
-    expect(await screen.findByText(/one per person per day/i)).toBeInTheDocument()
-    expect(screen.getByText(/not loaded yet/i)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'This week' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'This month' })).toBeInTheDocument()
+    expect(screen.queryByText(/one per person per day/i)).not.toBeInTheDocument()
   })
 
   it('offers a download from a track page', async () => {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { mapAudioRow } from '@/services/catalogue-remote'
-import { createAccount, signIn } from '@/services/auth-store'
+import { createAccount, requestPasswordReset, signIn, updatePassword } from '@/services/auth-store'
 
 describe('accounts', () => {
   it('does not invent a session when the account service is absent', async () => {
@@ -10,6 +10,11 @@ describe('accounts', () => {
     if (!result.ok) expect(result.message).toMatch(/not connected/i)
     const created = await createAccount('listener@example.com', 'quiet-harbor', 'Ada')
     expect(created.ok).toBe(false)
+    const reset = await requestPasswordReset('listener@example.com')
+    expect(reset.ok).toBe(false)
+    if (!reset.ok) expect(reset.message).toMatch(/not connected/i)
+    const changed = await updatePassword('quiet-harbor')
+    expect(changed.ok).toBe(false)
   })
 
   it('maps a published audio row into a track', () => {

@@ -18,7 +18,7 @@ export function StudioGate({ title, children }: { title: string; children: (acco
       <div className="mx-auto max-w-xl">
         <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Accounts are not connected on this site yet. You can keep listening.
+          Accounts are not connected.
         </p>
         <Link to="/" className="mt-6 inline-flex font-semibold text-brass">Continue listening</Link>
       </div>

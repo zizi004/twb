@@ -59,9 +59,6 @@ function EarningsBody({ userId, admin }: { userId: string; admin: boolean }) {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight">Recorded earnings</h1>
-      <p className="mt-2 text-sm leading-6 text-muted">
-        These are amounts an admin has written down. TWB Sound does not send payouts.
-      </p>
       <Link to="/studio" className="mt-3 inline-flex text-sm font-semibold text-brass">Back to Studio</Link>
 
       {admin ? (

@@ -15,7 +15,7 @@ export type AuthState = {
 
 export type AuthResult = { ok: true; notice?: string } | { ok: false; message: string }
 
-const unavailable = 'Accounts are not connected on this site yet. You can keep listening.'
+const unavailable = 'Accounts are not connected.'
 
 const localState: AuthState = {
   status: 'local',
@@ -111,6 +111,31 @@ export async function signIn(email: string, password: string): Promise<AuthResul
   if (!client) return { ok: false, message: unavailable }
   const { error } = await client.auth.signInWithPassword({ email, password })
   if (error) return { ok: false, message: error.message }
+  return { ok: true }
+}
+
+export async function requestPasswordReset(email: string): Promise<AuthResult> {
+  const client = getSupabase()
+  if (!client) return { ok: false, message: unavailable }
+  const redirectTo = `${window.location.origin}/reset-password`
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo })
+  if (error) {
+    if (/redirect|not allowed/i.test(error.message)) {
+      return { ok: false, message: 'Password reset is not open for this site address yet.' }
+    }
+    if (/rate|too many|once every/i.test(error.message)) {
+      return { ok: false, message: 'Wait a moment, then try again.' }
+    }
+    return { ok: false, message: 'That reset link was not sent. Try again in a moment.' }
+  }
+  return { ok: true, notice: 'Check your email.' }
+}
+
+export async function updatePassword(password: string): Promise<AuthResult> {
+  const client = getSupabase()
+  if (!client) return { ok: false, message: unavailable }
+  const { error } = await client.auth.updateUser({ password })
+  if (error) return { ok: false, message: 'That password was not saved. Request a new reset link.' }
   return { ok: true }
 }
 

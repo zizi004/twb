@@ -56,7 +56,7 @@ export function AdminPage() {
         : (
           <div className="mx-auto max-w-xl">
             <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
-            <p className="mt-3 text-sm leading-6 text-muted">This page is for an admin account.</p>
+            <p className="mt-3 text-sm leading-6 text-muted">Admin only.</p>
             <Link to="/" className="mt-6 inline-flex font-semibold text-brass">Continue listening</Link>
           </div>
         )}
@@ -97,9 +97,6 @@ function AdminDesk({ userId }: { userId: string }) {
     <div className="mx-auto flex max-w-3xl flex-col gap-10">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          Publish a song, place an advertisement, and see what is on TWB Sound. Play starts are recorded by the app, one per person per day. Premium is a setting here. There is no payment page. A premium account does not see ads.
-        </p>
       </div>
       {ready ? (overview ? <OverviewGrid overview={overview} /> : <p className="text-sm text-muted">The counts could not be loaded.</p>) : <LoadingState label="Loading the catalogue counts" />}
       <SongForm userId={userId} onPublished={() => void refresh()} />
@@ -111,22 +108,21 @@ function AdminDesk({ userId }: { userId: string }) {
 
 function OverviewGrid({ overview }: { overview: Overview }) {
   const cards = [
-    ['Songs', overview.songs, 'Published audio'],
-    ['Artists', overview.artists, 'Names on the catalogue'],
-    ['Play starts', overview.streams, 'One per person per day'],
-    ['Accounts', overview.listeners, 'People with a profile'],
-    ['Premium', overview.premium, 'Accounts without ads'],
-    ['Active ads', overview.ads, 'Shown to free accounts'],
+    ['Songs', overview.songs],
+    ['Artists', overview.artists],
+    ['Play starts', overview.streams],
+    ['Accounts', overview.listeners],
+    ['Premium', overview.premium],
+    ['Active ads', overview.ads],
   ] as const
   return (
     <section aria-label="Catalogue counts">
       <h2 className="text-lg font-semibold">On the app</h2>
       <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-        {cards.map(([label, value, note]) => (
+        {cards.map(([label, value]) => (
           <div key={label} className="rounded-2xl border border-line bg-surface px-4 py-3">
             <dt className="text-sm text-muted">{label}</dt>
             <dd className="mt-1 text-2xl font-semibold">{value.toLocaleString('en')}</dd>
-            <p className="text-xs text-muted">{note}</p>
           </div>
         ))}
       </dl>
@@ -160,7 +156,6 @@ function SongForm({ userId, onPublished }: { userId: string; onPublished: () => 
   return (
     <section>
       <h2 className="text-lg font-semibold">Upload a song</h2>
-      <p className="mt-1 text-sm leading-6 text-muted">An admin upload is published straight away. The file must be 8 MB or smaller.</p>
       <form
         className="mt-4 flex flex-col gap-4"
         noValidate
@@ -235,9 +230,6 @@ function AdForm({ userId, ads, onChanged }: { userId: string; ads: AdRow[]; onCh
   return (
     <section>
       <h2 className="text-lg font-semibold">Advertisements</h2>
-      <p className="mt-1 text-sm leading-6 text-muted">
-        Free accounts see one of these every few pages. Premium accounts do not. Use a JPEG, PNG, or WebP image of 1 MB or smaller.
-      </p>
       <form
         className="mt-4 flex flex-col gap-4"
         noValidate
@@ -289,7 +281,7 @@ function AdForm({ userId, ads, onChanged }: { userId: string; ads: AdRow[]; onCh
             <img src={ad.imagePath} alt="" className="size-14 rounded-xl object-cover" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{ad.title}</p>
-              <p className="text-xs text-muted">{ad.active ? 'Showing to free accounts' : 'Hidden'}</p>
+              <p className="text-xs text-muted">{ad.active ? 'Active' : 'Hidden'}</p>
             </div>
             <Button
               size="sm"
@@ -311,7 +303,6 @@ function PeopleList({ people, onChanged }: { people: PersonRow[]; onChanged: () 
   return (
     <section>
       <h2 className="text-lg font-semibold">Plans</h2>
-      <p className="mt-1 text-sm leading-6 text-muted">Free accounts see ads. Premium accounts do not.</p>
       <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
         {people.length === 0 ? <li className="px-4 py-3 text-sm text-muted">No accounts yet.</li> : null}
         {people.map((person) => (

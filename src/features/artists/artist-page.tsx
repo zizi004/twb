@@ -35,11 +35,7 @@ export function ArtistPage() {
         </div>
       </div>
       <p className="mt-4 text-sm leading-6">{artist.biography}</p>
-      <p className="mt-3 text-sm text-muted">
-        {recorded > 0
-          ? `${recorded.toLocaleString('en')} play starts recorded in the app`
-          : 'No play starts recorded yet.'}
-      </p>
+      {recorded > 0 ? <p className="mt-3 text-sm text-muted">{recorded.toLocaleString('en')} plays</p> : null}
       <Button className="mt-4" variant={following ? 'secondary' : 'primary'} aria-pressed={following} onClick={() => toggleArtistFollow(artist.id)}>
         {following ? 'Following' : 'Follow'}
       </Button>

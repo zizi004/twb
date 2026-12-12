@@ -92,7 +92,7 @@ export function ListenPage() {
           {item.lyrics ? (
             <pre className="mt-3 whitespace-pre-wrap rounded-2xl border border-line bg-surface p-4 font-sans text-sm leading-7">{item.lyrics}</pre>
           ) : (
-            <p className="mt-2 text-sm leading-6 text-muted">Lyrics are not part of this recording.</p>
+            <p className="mt-2 text-sm leading-6 text-muted">No lyrics.</p>
           )}
         </section>
       ) : null}

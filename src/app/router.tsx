@@ -33,6 +33,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'artists/:artistId', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/artists/artist-page'), 'ArtistPage') },
       { path: 'churches/:churchId', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/churches/church-page'), 'ChurchPage') },
       { path: 'sign-in', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/auth/sign-in-page'), 'SignInPage') },
+      { path: 'reset-password', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/auth/reset-password-page'), 'ResetPasswordPage') },
       { path: 'account', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/auth/account-page'), 'AccountPage') },
       { path: 'studio', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/studio/studio-page'), 'StudioPage') },
       { path: 'studio/review', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/studio/review-page'), 'ReviewPage') },

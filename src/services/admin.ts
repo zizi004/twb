@@ -99,7 +99,7 @@ export async function uploadAd(input: {
   const destination = input.destination.trim()
   if (destination && !safeAdLink(destination)) return { ok: false, message: 'Use a full https link, or leave the link empty.' }
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   const extension = input.file.type === 'image/png' ? 'png' : input.file.type === 'image/webp' ? 'webp' : 'jpg'
   const path = `${input.userId}/${crypto.randomUUID()}.${extension}`
   const uploaded = await client.storage.from('ads').upload(path, input.file, {
@@ -124,7 +124,7 @@ export async function uploadAd(input: {
 
 export async function setAdActive(id: string, active: boolean): Promise<{ ok: true } | { ok: false; message: string }> {
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   const updated = await client.from('ads').update({ active }).eq('id', id)
   if (updated.error) return fail(updated.error)
   return { ok: true }
@@ -149,7 +149,7 @@ export async function loadPeople(): Promise<PersonRow[]> {
 
 export async function setPlan(userId: string, plan: 'free' | 'premium'): Promise<{ ok: true } | { ok: false; message: string }> {
   const client = getSupabase()
-  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  if (!client) return { ok: false, message: 'Accounts are not connected.' }
   const updated = await client.from('profiles').update({ plan }).eq('id', userId)
   if (updated.error) return fail(updated.error)
   await loadRemoteCatalogue()

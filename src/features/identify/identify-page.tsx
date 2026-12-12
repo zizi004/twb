@@ -40,7 +40,6 @@ export function IdentifyPage() {
   const [elapsed, setElapsed] = useState(0)
   const [hits, setHits] = useState<MelodyHit[]>([])
   const [outside, setOutside] = useState<OutsideMatch[]>([])
-  const [brought, setBrought] = useState<string[]>([])
   const streamRef = useRef<MediaStream | null>(null)
   const recorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
@@ -111,7 +110,6 @@ export function IdentifyPage() {
       }
       setHits(local)
       setOutside(named)
-      setBrought(fromWider)
       setStatus({ kind: local.length > 0 || named.length > 0 ? 'ready' : 'empty', wider })
     } catch {
       if (!mountedRef.current) return
@@ -156,7 +154,6 @@ export function IdentifyPage() {
       setElapsed(0)
       setHits([])
       setOutside([])
-      setBrought([])
       recorder.start()
       setStatus({ kind: 'recording' })
     } catch (error) {
@@ -186,12 +183,6 @@ export function IdentifyPage() {
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="text-3xl font-semibold tracking-tight">Identify a song</h1>
-      <p className="mt-3 text-sm leading-6 text-muted">
-        Hum or sing a short melody. The microphone is used only while the recording indicator is on.
-        The recording is compared with songs, hymns, and worship in this catalogue on this device.
-        If nothing here is close, and a wider recognition service is connected, the clip is sent to name music outside this catalogue, then discarded.
-        Otherwise it stays on this device.
-      </p>
       <p className="mt-2 text-sm leading-6 text-muted">Up to {MAX_SECONDS} seconds.</p>
 
       <div className="mt-6 flex flex-col items-start gap-3">
@@ -216,17 +207,17 @@ export function IdentifyPage() {
 
       {status.kind === 'unsupported' ? (
         <p className="mt-4 text-sm leading-6 text-danger" role="alert">
-          This browser cannot record from the microphone. You can still search by title or lyrics.
+          This browser cannot record.
         </p>
       ) : null}
       {status.kind === 'blocked' ? (
         <p className="mt-4 text-sm leading-6 text-danger" role="alert">
-          Microphone access was blocked. Allow the microphone for this site, or search by title or lyrics.
+          Microphone access was blocked.
         </p>
       ) : null}
       {status.kind === 'failed' ? (
         <p className="mt-4 text-sm leading-6 text-danger" role="alert">
-          That recording could not be read. Try again, or search by title or lyrics.
+          That recording could not be read. Try again.
         </p>
       ) : null}
 
@@ -234,13 +225,7 @@ export function IdentifyPage() {
         <div className="mt-6">
           <EmptyState
             title="No close melody"
-            body={
-              status.wider === 'none'
-                ? 'Nothing in this catalogue or the wider humming catalogue sat close enough. Try a little more of the tune, or search by title.'
-                : status.wider === 'unavailable'
-                  ? 'This catalogue had no close melody, and the wider recognition service did not answer. Try again, or search by title.'
-                  : 'Nothing in this catalogue sat close enough to that hum. A wider recognition service is not connected. Try a little more of the tune, or search by title.'
-            }
+            body="Try a little more of the tune."
             action={<Link to="/search" className="font-semibold text-brass">Search instead</Link>}
           />
         </div>
@@ -249,14 +234,6 @@ export function IdentifyPage() {
       {status.kind === 'ready' && results.length > 0 ? (
         <section className="mt-6">
           <h2 className="text-lg font-semibold">In this catalogue</h2>
-          <p className="mt-1 text-sm text-muted">
-            {status.wider === 'stayed'
-              ? 'This catalogue was close enough, so the recording stayed on this device. Play a result to hear whether it is the song you meant.'
-              : 'Play a result to hear whether it is the song you meant.'}
-          </p>
-          {status.wider === 'unavailable' ? (
-            <p className="mt-1 text-sm text-muted">The wider recognition service did not answer.</p>
-          ) : null}
           <div className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
             {results.map(({ hit, item }) => (
               <TrackRow
@@ -264,7 +241,7 @@ export function IdentifyPage() {
                 item={item}
                 queue={results.map((entry) => entry.item)}
                 meta={hit.confidence >= 0.85 ? 'Close match' : 'Possible match'}
-                detail={brought.includes(hit.trackId) ? 'Named outside this catalogue, and it is already here' : `${Math.round(hit.confidence * 100)}% fit with the catalogue melody`}
+                detail={`${Math.round(hit.confidence * 100)}%`}
               />
             ))}
           </div>
@@ -274,9 +251,6 @@ export function IdentifyPage() {
       {status.kind === 'ready' && outside.length > 0 ? (
         <section className="mt-6">
           <h2 className="text-lg font-semibold">Outside this catalogue</h2>
-          <p className="mt-1 text-sm text-muted">
-            These names come from a wider humming catalogue. They are not in TWB Sound, so they cannot be played here.
-          </p>
           <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
             {outside.map((match) => (
               <li key={match.title} className="px-4 py-3">

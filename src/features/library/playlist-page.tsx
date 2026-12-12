@@ -60,7 +60,7 @@ export function PlaylistPage() {
         </ol>
       )}
       <Dialog open={confirming} title="Delete this playlist?" onClose={() => setConfirming(false)}>
-        <p className="text-sm leading-6 text-muted">This removes the playlist. The audio stays available.</p>
+        <p className="text-sm leading-6 text-muted">Remove this playlist?</p>
         <div className="mt-4 flex gap-2">
           <Button variant="danger" onClick={() => { deletePlaylist(playlist.id); navigate('/library') }}>Delete</Button>
           <Button variant="ghost" onClick={() => setConfirming(false)}>Keep playlist</Button>

@@ -14,7 +14,7 @@ export function ReviewPage() {
         : (
           <div className="mx-auto max-w-xl">
             <h1 className="text-3xl font-semibold tracking-tight">Review</h1>
-            <p className="mt-3 text-sm leading-6 text-muted">Only an admin can open the review queue.</p>
+            <p className="mt-3 text-sm leading-6 text-muted">Admin only.</p>
             <Link to="/studio" className="mt-6 inline-flex font-semibold text-brass">Back to Studio</Link>
           </div>
         )}
@@ -51,9 +51,6 @@ function ReviewBody({ userId }: { userId: string }) {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight">Review</h1>
-      <p className="mt-2 text-sm leading-6 text-muted">
-        Approve a role or a draft. Approving audio publishes it. Rejecting it leaves the draft unpublished.
-      </p>
       <Link to="/studio" className="mt-3 inline-flex text-sm font-semibold text-brass">Back to Studio</Link>
       {error ? <p role="alert" className="mt-4 text-sm text-danger">{error}</p> : null}
 
@@ -66,7 +63,7 @@ function ReviewBody({ userId }: { userId: string }) {
             {requests.map((request) => (
               <li key={request.id} className="rounded-2xl border border-line bg-surface p-4">
                 <p className="font-semibold">{request.displayName}</p>
-                <p className="text-sm text-muted">Asks for {request.requestedRole === 'church' ? 'a church role' : 'a creator role'}.</p>
+                <p className="text-sm text-muted">{request.requestedRole === 'church' ? 'Church' : 'Creator'}</p>
                 {request.note ? <p className="mt-1 text-sm">{request.note}</p> : null}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button

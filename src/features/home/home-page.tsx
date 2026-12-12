@@ -29,7 +29,7 @@ export function HomePage() {
       <p className="text-sm font-semibold text-brass">Good to see you</p>
       <h1 className="mt-1 max-w-xl text-3xl font-semibold tracking-tight">Find the sound.</h1>
       <p className="mt-2 max-w-xl text-base leading-7 text-muted">
-        Hear the message. Grow in faith. Search a title, a lyric, or how you are feeling.
+        Hear the message. Grow in faith.
       </p>
       <form
         className="mt-5"
@@ -169,8 +169,7 @@ export function HomePage() {
         <h2 className="text-lg font-semibold tracking-tight">Your playlists</h2>
         {library.playlists.length === 0 ? (
           <p className="mt-2 text-sm leading-6 text-muted">
-            Playlists you create show up here.
-            {' '}<Link to="/library" className="font-semibold text-brass">Open Library</Link>
+            <Link to="/library" className="font-semibold text-brass">Open Library</Link>
           </p>
         ) : (
           <ul className="mt-3 flex flex-col gap-2">

@@ -3,27 +3,17 @@ import { Link } from 'react-router'
 import { TrackRow } from '@/components/content/track-row'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { useAuth } from '@/hooks/use-auth'
 import { useLibrary, useLibrarySync } from '@/hooks/use-library'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { getArtist, getChurch, getTrack } from '@/services/catalogue'
-import { formatStoredSize, getDownloads, removeDownload, storedDownloadBytes, subscribeDownloads } from '@/services/downloads'
+import { formatStoredSize, getDownloads, removeDownload, subscribeDownloads } from '@/services/downloads'
 import { PlaylistForm } from '@/features/library/playlist-form'
 
 export function LibraryPage() {
   usePageTitle('Library')
   const library = useLibrary()
-  const auth = useAuth()
   const sync = useLibrarySync()
-  const libraryNote = auth.status !== 'signed-in' || sync.status === 'device'
-    ? 'Saved on this device.'
-    : sync.status === 'offline'
-      ? 'Saved on this device. The account did not update.'
-      : sync.status === 'account-kept-device'
-        ? 'Saved with your account. Earlier saves on this device stay here after you sign out.'
-        : 'Saved with your account.'
   const downloads = useSyncExternalStore(subscribeDownloads, getDownloads, getDownloads)
-  const stored = storedDownloadBytes()
   const [creating, setCreating] = useState(false)
   const saved = library.favoriteIds.map((id) => getTrack(id)).filter((item) => item !== undefined)
   const history = library.history.map((entry) => getTrack(entry.trackId)).filter((item) => item !== undefined)
@@ -31,9 +21,7 @@ export function LibraryPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight">Library</h1>
-      <p className="mt-2 text-sm leading-6 text-muted">
-        Saved audio, playlists, follows, and listening history. {libraryNote}
-      </p>
+      {sync.status === 'offline' ? <p className="mt-2 text-sm text-muted">Saved on this device.</p> : null}
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold">Saved</h2>
@@ -105,12 +93,6 @@ export function LibraryPage() {
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold">Downloads</h2>
-        <p className="mt-2 text-sm text-muted">
-          Chosen audio stays on this device and can play while you are offline.
-          {downloads.length > 0 && stored.bytes > 0
-            ? ` ${stored.complete ? formatStoredSize(stored.bytes) : `At least ${formatStoredSize(stored.bytes)}`} is kept here.`
-            : ''}
-        </p>
         {downloads.length === 0 ? (
           <div className="mt-3">
             <EmptyState title="No downloads" body="Open a track and choose Download." />
@@ -125,7 +107,7 @@ export function LibraryPage() {
                     {item ? <TrackRow item={item} queue={downloads.flatMap((entry) => {
                       const track = getTrack(entry.trackId)
                       return track ? [track] : []
-                    })} /> : <p className="px-2 py-3 font-semibold">{record.title}</p>}
+                    })} meta={typeof record.bytes === 'number' ? formatStoredSize(record.bytes) : undefined} /> : <p className="px-2 py-3 font-semibold">{record.title}</p>}
                   </div>
                   <Button variant="ghost" size="sm" onClick={() => void removeDownload(record.trackId)}>Remove</Button>
                 </li>

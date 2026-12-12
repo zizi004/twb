@@ -49,10 +49,6 @@ function StudioBody({ userId, role }: { userId: string; role: ReadyRole }) {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight">Studio</h1>
-      <p className="mt-2 text-sm leading-6 text-muted">
-        Submit audio for review. It stays off the catalogue until an admin approves it.
-        The file address is public, and the file itself is limited to 8 MB.
-      </p>
       <p className="mt-3 text-sm">
         <Link to="/studio/earnings" className="font-semibold text-brass">Recorded earnings</Link>
         {role === 'admin' ? <> · <Link to="/admin" className="font-semibold text-brass">Admin</Link></> : null}
@@ -79,9 +75,6 @@ function ListenerPanel({ userId }: { userId: string }) {
     <div className="mt-8 flex flex-col gap-8">
       <section>
         <h2 className="text-lg font-semibold">Ask for a role</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          A listener cannot submit audio. An admin can give you a creator or church role.
-        </p>
         <form
           className="mt-4 flex max-w-md flex-col gap-4"
           noValidate
@@ -90,7 +83,7 @@ function ListenerPanel({ userId }: { userId: string }) {
             setMessage(null)
             const result = await requestRole(userId, values.requestedRole, values.note)
             if (!result.ok) setError(result.message)
-            else setMessage('Request sent. It waits for an admin.')
+            else setMessage('Request sent.')
           })}
         >
           <SelectField id="requested-role" label="Role" {...register('requestedRole')}>
@@ -105,10 +98,6 @@ function ListenerPanel({ userId }: { userId: string }) {
       </section>
       <section>
         <h2 className="text-lg font-semibold">First admin</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          If this project has no admin yet, the first signed-in person can take that role once.
-          Do that before the public site is open for other people.
-        </p>
         <Button
           className="mt-4"
           variant="secondary"
@@ -120,7 +109,7 @@ function ListenerPanel({ userId }: { userId: string }) {
             void claimFirstAdmin().then((result) => {
               setClaiming(false)
               if (!result.ok) setError(result.message)
-              else setMessage('You are the admin. Open the review queue when a submission arrives.')
+              else setMessage('You are the admin.')
             })
           }}
         >
@@ -207,7 +196,7 @@ function SubmitForm({ userId, onSubmitted }: { userId: string; onSubmitted: () =
             setFileError(audioFileError(next))
           }}
         />
-        <p className="text-sm text-muted">8 MB or smaller. A summary is not written for you.</p>
+        <p className="text-sm text-muted">8 MB or smaller.</p>
         {fileError ? <p role="alert" className="text-sm text-danger">{fileError}</p> : null}
       </div>
       {formError ? <p role="alert" className="text-sm text-danger">{formError}</p> : null}
@@ -287,11 +276,10 @@ export function DraftCorrector({ row, onSaved }: { row: DraftRow; onSaved: () =>
               setError(result.message)
               return
             }
-            setNotice('Details saved. It is still waiting for review.')
+            setNotice('Saved.')
             onSaved()
           })}
         >
-          <p className="text-sm leading-6 text-muted">The audio file stays as submitted. This does not publish the track.</p>
           <TextField id={`correct-title-${row.id}`} label="Title" maxLength={80} {...register('title')} />
           <TextAreaField id={`correct-description-${row.id}`} label="Description" maxLength={400} {...register('description')} />
           <TextField id={`correct-language-${row.id}`} label="Language" maxLength={40} {...register('language')} />

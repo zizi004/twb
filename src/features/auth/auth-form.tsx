@@ -15,8 +15,13 @@ const signInSchema = z.object({
 
 type AuthInput = z.infer<typeof signInSchema>
 
-export function AuthForm() {
-  const [mode, setMode] = useState<'sign-in' | 'create'>('sign-in')
+export function AuthForm({
+  mode,
+  onMode,
+}: {
+  mode: 'sign-in' | 'create'
+  onMode: (mode: 'sign-in' | 'create') => void
+}) {
   const [formError, setFormError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -75,11 +80,14 @@ export function AuthForm() {
       <Button type="submit" disabled={pending} className="self-start">
         {mode === 'create' ? 'Create account' : 'Sign in'}
       </Button>
+      {mode === 'sign-in' ? (
+        <Link to="/reset-password" className="self-start text-sm font-semibold text-brass">Forgot password?</Link>
+      ) : null}
       <button
         type="button"
         className="self-start text-sm font-semibold text-brass"
         onClick={() => {
-          setMode((current) => current === 'sign-in' ? 'create' : 'sign-in')
+          onMode(mode === 'sign-in' ? 'create' : 'sign-in')
           setFormError(null)
           setNotice(null)
         }}

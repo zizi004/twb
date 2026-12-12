@@ -100,10 +100,7 @@ export function SearchPage() {
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight">Search</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
-        Search titles, artists, churches, topics, Scripture, lyrics, and transcripts. A feeling uses those same words.
-      </p>
-      <p className="mt-2 text-sm leading-6 text-muted">
-        If you remember the tune, <Link to="/identify" className="font-semibold text-brass">hum a melody</Link>.
+        <Link to="/identify" className="font-semibold text-brass">Hum a melody</Link>
       </p>
       <form className="mt-5" role="search" onSubmit={(event) => event.preventDefault()}>
         <label htmlFor="catalogue-search" className="text-sm font-medium">Search</label>
@@ -143,7 +140,7 @@ export function SearchPage() {
         </div>
       </div>
       {mood ? (
-        <p className="mt-3 text-sm leading-6 text-muted">{mood.prompt}. Matches are ranked by a meaning model for this catalogue. A wider recognition service is not called.</p>
+        <p className="mt-3 text-sm leading-6 text-muted">{mood.prompt}</p>
       ) : null}
       <div className={cn('mt-4 grid gap-3', mood ? 'sm:grid-cols-2' : 'sm:grid-cols-3')}>
         {mood ? null : (

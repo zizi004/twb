@@ -23,14 +23,10 @@ export function ChartsPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight">Charts</h1>
-      <p className="mt-2 text-sm leading-6 text-muted">
-        This week and this month count play starts recorded by the app, one per person per day. This is not a certified chart.
-      </p>
       <div className="mt-4 flex gap-2">
         <button type="button" className={periodButton(period === 'weekly')} aria-pressed={period === 'weekly'} onClick={() => setPeriod('weekly')}>This week</button>
         <button type="button" className={periodButton(period === 'monthly')} aria-pressed={period === 'monthly'} onClick={() => setPeriod('monthly')}>This month</button>
       </div>
-      {ready ? null : <p className="mt-4 text-sm text-muted">Play starts for this period are not loaded yet.</p>}
       <ChartList title="Trending songs" rows={songs} ready={ready} />
       <ChartList title="Popular hymns" rows={hymns} ready={ready} />
       <ChartList title="Popular sermons and teachings" rows={messages} ready={ready} />
@@ -38,7 +34,7 @@ export function ChartsPage() {
       <section className="mt-8">
         <h2 className="text-lg font-semibold">Trending artists</h2>
         {artists.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">{ready ? 'No play starts in this period.' : 'Waiting for recorded play starts.'}</p>
+          <p className="mt-3 text-sm text-muted">{ready ? 'None yet.' : 'Loading.'}</p>
         ) : (
           <ol className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
             {artists.map((entry, index) => (
@@ -47,7 +43,7 @@ export function ChartsPage() {
                 <ArtistPortrait artistId={entry.artist.id} name={entry.artist.name} className="size-11 text-xs" />
                 <div className="min-w-0 flex-1">
                   <Link to={`/artists/${entry.artist.id}`} className="font-semibold hover:text-brass">{entry.artist.name}</Link>
-                  <p className="text-xs text-muted">{entry.plays.toLocaleString('en')} play starts</p>
+                  <p className="text-xs text-muted">{entry.plays.toLocaleString('en')}</p>
                 </div>
               </li>
             ))}
@@ -91,14 +87,14 @@ function ChartList({ title, rows, ready }: { title: string; rows: ReturnType<typ
     <section className="mt-8">
       <h2 className="text-lg font-semibold">{title}</h2>
       {rows.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">{ready ? 'No play starts in this period.' : 'Waiting for recorded play starts.'}</p>
+        <p className="mt-3 text-sm text-muted">{ready ? 'None yet.' : 'Loading.'}</p>
       ) : (
         <ol className="mt-3 overflow-hidden rounded-2xl border border-line bg-surface">
           {rows.map((row, index) => (
             <li key={row.item.id} className="flex items-center gap-2 border-b border-line last:border-b-0">
               <span className="w-8 ps-3 text-sm font-semibold text-muted">{index + 1}</span>
               <div className="min-w-0 flex-1">
-                <TrackRow item={row.item} queue={rows.map((entry) => entry.item)} meta={`${row.plays.toLocaleString('en')} play starts`} />
+                <TrackRow item={row.item} queue={rows.map((entry) => entry.item)} meta={row.plays.toLocaleString('en')} />
               </div>
             </li>
           ))}

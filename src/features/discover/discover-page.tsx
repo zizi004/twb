@@ -16,9 +16,6 @@ export function DiscoverPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <h1 className="text-3xl font-semibold tracking-tight">Discover</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-        Browse hymns, worship, sermons, and teachings by kind or topic.
-      </p>
       <div className="mt-5 flex flex-wrap gap-2">
         {topics.map((topic) => (
           <Link key={topic} to={`/search?q=${encodeURIComponent(topic)}`} className="rounded-full bg-soft px-3 py-2 text-sm font-semibold text-brass">
