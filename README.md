@@ -15,7 +15,7 @@ TWB Sound is a mobile-first Progressive Web App for discovering Christian music,
 - Charts with a week and month toggle. Those lists use counts stored with the catalogue. A separate list shows play starts recorded by the app, one per person per day.
 - Download a track onto this device and play it while offline. Saving shows progress, a failed save can be tried again, and Library shows how much audio is kept.
 - Installable PWA shell: manifest, service worker, and an offline page.
-- Studio for a creator, church, or admin to submit audio for review. An admin approves roles and publishes drafts. Recorded earnings are amounts an admin writes down. The app does not send payouts.
+- Studio for a creator, church, or admin to submit audio for review. A waiting submission's words can be corrected. The audio file stays the same, and this does not publish the track. An admin approves roles and publishes drafts. Recorded earnings are amounts an admin writes down. The app does not send payouts.
 - Sign-in, account creation, and sign-out when a Supabase project is connected. Without one, listening continues and the sign-in form explains that accounts are not connected.
 - The app runs with no Supabase project and no API keys. Published catalogue rows replace the built-in catalogue once the public URL and anon key are set.
 

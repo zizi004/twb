@@ -10,7 +10,7 @@ import { kindLabel } from '@/lib/utils'
 import { getChurches } from '@/services/catalogue'
 import type { AudioKind } from '@/types/catalogue'
 import { audioFileError, canSubmitAudio } from '@/services/studio-rules'
-import { claimFirstAdmin, loadMyDrafts, requestRole, submitAudio, type DraftRow } from '@/services/studio'
+import { claimFirstAdmin, loadMyDrafts, requestRole, submitAudio, updateDraft, type DraftRow } from '@/services/studio'
 import { StudioGate } from '@/features/studio/studio-gate'
 
 const kinds: AudioKind[] = ['song', 'hymn', 'worship', 'sermon', 'teaching']
@@ -58,7 +58,7 @@ function StudioBody({ userId, role }: { userId: string; role: ReadyRole }) {
         {role === 'admin' ? <> · <Link to="/studio/review" className="font-semibold text-brass">Review queue</Link></> : null}
       </p>
       {canSubmitAudio(role) ? <SubmitForm userId={userId} onSubmitted={() => setRevision((value) => value + 1)} /> : <ListenerPanel userId={userId} />}
-      {canSubmitAudio(role) ? <DraftList userId={userId} revision={revision} /> : null}
+      {canSubmitAudio(role) ? <DraftList userId={userId} revision={revision} onChanged={() => setRevision((value) => value + 1)} /> : null}
     </div>
   )
 }
@@ -216,7 +216,7 @@ function SubmitForm({ userId, onSubmitted }: { userId: string; onSubmitted: () =
   )
 }
 
-function DraftList({ userId, revision }: { userId: string; revision: number }) {
+function DraftList({ userId, revision, onChanged }: { userId: string; revision: number; onChanged: () => void }) {
   const [rows, setRows] = useState<DraftRow[] | null>(null)
   useEffect(() => {
     let closed = false
@@ -244,10 +244,65 @@ function DraftList({ userId, revision }: { userId: string; revision: number }) {
                 {row.reviewStatus === 'approved' ? ' · Approved' : ''}
               </p>
               {row.notes ? <p className="text-sm text-muted">{row.notes}</p> : null}
+              {row.status === 'draft' ? <DraftCorrector row={row} onSaved={onChanged} /> : null}
             </li>
           ))}
         </ul>
       ) : null}
     </section>
+  )
+}
+
+export function DraftCorrector({ row, onSaved }: { row: DraftRow; onSaved: () => void }) {
+  const [open, setOpen] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const { register, handleSubmit, formState: { isSubmitting } } = useForm({
+    defaultValues: {
+      title: row.title,
+      description: row.description,
+      language: row.language || 'English',
+      speaker: row.speaker,
+      topics: row.topics,
+      scripture: row.scripture,
+      lyrics: row.lyrics,
+    },
+  })
+
+  return (
+    <div className="mt-3">
+      <Button type="button" size="sm" variant="secondary" onClick={() => setOpen((value) => !value)}>
+        {open ? 'Close correction' : 'Correct details'}
+      </Button>
+      {open ? (
+        <form
+          className="mt-3 flex max-w-xl flex-col gap-4"
+          noValidate
+          onSubmit={handleSubmit(async (values) => {
+            setError(null)
+            setNotice(null)
+            const result = await updateDraft(row.id, values)
+            if (!result.ok) {
+              setError(result.message)
+              return
+            }
+            setNotice('Details saved. It is still waiting for review.')
+            onSaved()
+          })}
+        >
+          <p className="text-sm leading-6 text-muted">The audio file stays as submitted. This does not publish the track.</p>
+          <TextField id={`correct-title-${row.id}`} label="Title" maxLength={80} {...register('title')} />
+          <TextAreaField id={`correct-description-${row.id}`} label="Description" maxLength={400} {...register('description')} />
+          <TextField id={`correct-language-${row.id}`} label="Language" maxLength={40} {...register('language')} />
+          <TextField id={`correct-speaker-${row.id}`} label="Speaker, if this is a sermon or teaching" maxLength={80} {...register('speaker')} />
+          <TextField id={`correct-topics-${row.id}`} label="Topics, separated by commas" maxLength={200} {...register('topics')} />
+          <TextField id={`correct-scripture-${row.id}`} label="Scripture citations, separated by commas" maxLength={200} {...register('scripture')} />
+          <TextAreaField id={`correct-lyrics-${row.id}`} label="Lyrics, if this is a song" maxLength={4000} {...register('lyrics')} />
+          {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+          {notice ? <p role="status" className="text-sm text-muted">{notice}</p> : null}
+          <Button type="submit" className="self-start" disabled={isSubmitting}>Save details</Button>
+        </form>
+      ) : null}
+    </div>
   )
 }

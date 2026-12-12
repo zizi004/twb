@@ -2,7 +2,7 @@ import type { AudioKind } from '@/types/catalogue'
 import { getSupabase } from '@/lib/supabase'
 import { loadRemoteCatalogue } from '@/services/catalogue-remote'
 import { refreshAccount } from '@/services/auth-store'
-import { audioExtension, slugId, splitList } from '@/services/studio-rules'
+import { audioExtension, draftUpdate, slugId, splitList, type DraftText } from '@/services/studio-rules'
 
 export type DraftRow = {
   id: string
@@ -11,6 +11,12 @@ export type DraftRow = {
   status: string
   reviewStatus: string | null
   notes: string
+  description: string
+  language: string
+  speaker: string
+  topics: string
+  scripture: string
+  lyrics: string
 }
 
 export type RoleRequestRow = {
@@ -203,7 +209,7 @@ export async function loadMyDrafts(userId: string): Promise<DraftRow[]> {
   if (!client) return []
   const audio = await client
     .from('audio_items')
-    .select('id, title, kind, status')
+    .select('id, title, kind, status, description, language, speaker, topics, scripture, lyrics')
     .eq('created_by', userId)
     .order('title')
   if (audio.error || !audio.data) return []
@@ -229,8 +235,35 @@ export async function loadMyDrafts(userId: string): Promise<DraftRow[]> {
       status: typeof row.status === 'string' ? row.status : '',
       reviewStatus: review?.status ?? null,
       notes: review?.notes ?? '',
+      description: typeof row.description === 'string' ? row.description : '',
+      language: typeof row.language === 'string' ? row.language : '',
+      speaker: typeof row.speaker === 'string' ? row.speaker : '',
+      topics: textList(row.topics),
+      scripture: textList(row.scripture),
+      lyrics: typeof row.lyrics === 'string' ? row.lyrics : '',
     }]
   })
+}
+
+function textList(value: unknown): string {
+  if (!Array.isArray(value)) return ''
+  return value.filter((item): item is string => typeof item === 'string').join(', ')
+}
+
+export async function updateDraft(audioId: string, input: DraftText): Promise<{ ok: true } | { ok: false; message: string }> {
+  const client = getSupabase()
+  if (!client) return { ok: false, message: 'Accounts are not connected on this site yet.' }
+  const payload = draftUpdate(input)
+  if (!payload) return { ok: false, message: 'Check the title, description, and language, then try again.' }
+  const updated = await client
+    .from('audio_items')
+    .update(payload)
+    .eq('id', audioId)
+    .eq('status', 'draft')
+    .select('id')
+  if (updated.error) return fail(updated.error)
+  if (!updated.data || updated.data.length === 0) return { ok: false, message: 'That submission can no longer be changed.' }
+  return { ok: true }
 }
 
 export async function loadReviewQueue(): Promise<{ requests: RoleRequestRow[]; reviews: ReviewRow[] }> {

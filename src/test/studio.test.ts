@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { audioFileError, canSubmitAudio, centsFromAmount, formatRecordedAmount, slugId, splitList } from '@/services/studio-rules'
+import { audioFileError, canSubmitAudio, centsFromAmount, draftUpdate, formatRecordedAmount, slugId, splitList } from '@/services/studio-rules'
 
 describe('studio rules', () => {
   it('lets creators, churches, and admins submit audio', () => {
@@ -20,6 +20,36 @@ describe('studio rules', () => {
     expect(audioFileError({ name: 'talk.txt', type: 'text/plain', size: 100 })).toMatch(/wav/i)
     expect(audioFileError({ name: 'talk.mp3', type: 'audio/mpeg', size: 9 * 1024 * 1024 })).toMatch(/8 MB/)
     expect(audioFileError({ name: 'talk.mp3', type: 'audio/mpeg', size: 1000 })).toBeNull()
+  })
+
+  it('keeps a correction on the draft and drops empty words', () => {
+    expect(draftUpdate({
+      title: '  Harbor ',
+      description: 'A short song',
+      language: 'English',
+      speaker: ' ',
+      topics: 'Peace, peace',
+      scripture: '',
+      lyrics: '  ',
+    })).toEqual({
+      title: 'Harbor',
+      description: 'A short song',
+      language: 'English',
+      speaker: null,
+      topics: ['Peace'],
+      scripture: [],
+      lyrics: null,
+      status: 'draft',
+    })
+    expect(draftUpdate({
+      title: '',
+      description: 'A short song',
+      language: 'English',
+      speaker: '',
+      topics: '',
+      scripture: '',
+      lyrics: '',
+    })).toBeNull()
   })
 
   it('formats a recorded amount without treating it as a payout', () => {

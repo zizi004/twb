@@ -1,9 +1,9 @@
-import { screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
-import { formatStoredSize, getDownloads, rememberDownloadRecord, saveDownload } from '@/services/downloads'
+import { describe, expect, it, vi } from 'vitest'
+import { DraftCorrector } from '@/features/studio/studio-page'
 import { getTrack } from '@/services/catalogue'
-import { vi } from 'vitest'
+import { formatStoredSize, getDownloads, rememberDownloadRecord, saveDownload } from '@/services/downloads'
 import { renderAt } from '@/test/render'
 
 describe('downloads and studio', () => {
@@ -22,6 +22,33 @@ describe('downloads and studio', () => {
     expect(screen.getByRole('link', { name: 'Quiet Harbor' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Remove' }))
     expect(screen.getByRole('heading', { name: 'No downloads' })).toBeInTheDocument()
+  })
+
+  it('does not pretend a waiting correction was saved when accounts are disconnected', async () => {
+    const user = userEvent.setup()
+    render(
+      <DraftCorrector
+        onSaved={() => undefined}
+        row={{
+          id: 'harbor',
+          title: 'Quiet Harbor',
+          kind: 'worship',
+          status: 'draft',
+          reviewStatus: 'pending',
+          notes: '',
+          description: 'A short song',
+          language: 'English',
+          speaker: '',
+          topics: 'Peace',
+          scripture: '',
+          lyrics: '',
+        }}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Correct details' }))
+    await user.click(screen.getByRole('button', { name: 'Save details' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/not connected/i)
+    expect(screen.queryByText(/Details saved/i)).not.toBeInTheDocument()
   })
 
   it('does not pretend a submission worked when accounts are disconnected', async () => {

@@ -38,6 +38,48 @@ export function slugId(value: string, max = 40): string {
   return base || 'audio'
 }
 
+export type DraftText = {
+  title: string
+  description: string
+  language: string
+  speaker: string
+  topics: string
+  scripture: string
+  lyrics: string
+}
+
+export function draftUpdate(input: DraftText): {
+  title: string
+  description: string
+  language: string
+  speaker: string | null
+  topics: string[]
+  scripture: string[]
+  lyrics: string | null
+  status: 'draft'
+} | null {
+  const title = input.title.trim()
+  const description = input.description.trim()
+  const language = input.language.trim()
+  if (!title || title.length > 80) return null
+  if (!description || description.length > 400) return null
+  if (!language || language.length > 40) return null
+  const speaker = input.speaker.trim()
+  const lyrics = input.lyrics.trim()
+  if (speaker.length > 80 || lyrics.length > 4000) return null
+  if (input.topics.trim().length > 200 || input.scripture.trim().length > 200) return null
+  return {
+    title,
+    description,
+    language,
+    speaker: speaker || null,
+    topics: splitList(input.topics, 8),
+    scripture: splitList(input.scripture, 8),
+    lyrics: lyrics || null,
+    status: 'draft',
+  }
+}
+
 export function splitList(value: string, limit: number): string[] {
   const seen = new Set<string>()
   const items: string[] = []
