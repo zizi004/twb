@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { useLibrary, useLibrarySync } from '@/hooks/use-library'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { getArtist, getChurch, getTrack } from '@/services/catalogue'
-import { getDownloads, removeDownload, subscribeDownloads } from '@/services/downloads'
+import { formatStoredSize, getDownloads, removeDownload, storedDownloadBytes, subscribeDownloads } from '@/services/downloads'
 import { PlaylistForm } from '@/features/library/playlist-form'
 
 export function LibraryPage() {
@@ -23,6 +23,7 @@ export function LibraryPage() {
         ? 'Saved with your account. Earlier saves on this device stay here after you sign out.'
         : 'Saved with your account.'
   const downloads = useSyncExternalStore(subscribeDownloads, getDownloads, getDownloads)
+  const stored = storedDownloadBytes()
   const [creating, setCreating] = useState(false)
   const saved = library.favoriteIds.map((id) => getTrack(id)).filter((item) => item !== undefined)
   const history = library.history.map((entry) => getTrack(entry.trackId)).filter((item) => item !== undefined)
@@ -104,7 +105,12 @@ export function LibraryPage() {
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold">Downloads</h2>
-        <p className="mt-2 text-sm text-muted">Chosen audio stays on this device and can play while you are offline.</p>
+        <p className="mt-2 text-sm text-muted">
+          Chosen audio stays on this device and can play while you are offline.
+          {downloads.length > 0 && stored.bytes > 0
+            ? ` ${stored.complete ? formatStoredSize(stored.bytes) : `At least ${formatStoredSize(stored.bytes)}`} is kept here.`
+            : ''}
+        </p>
         {downloads.length === 0 ? (
           <div className="mt-3">
             <EmptyState title="No downloads" body="Open a track and choose Download." />

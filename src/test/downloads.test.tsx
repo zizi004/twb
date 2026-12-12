@@ -1,7 +1,9 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { rememberDownloadRecord } from '@/services/downloads'
+import { formatStoredSize, getDownloads, rememberDownloadRecord, saveDownload } from '@/services/downloads'
+import { getTrack } from '@/services/catalogue'
+import { vi } from 'vitest'
 import { renderAt } from '@/test/render'
 
 describe('downloads and studio', () => {
@@ -12,9 +14,11 @@ describe('downloads and studio', () => {
       audioSrc: '/audio/quiet-harbor.wav',
       title: 'Quiet Harbor',
       savedAt: '2026-12-12T00:00:00.000Z',
+      bytes: 2048,
     })
     renderAt('/library')
     expect(await screen.findByRole('heading', { name: 'Downloads' })).toBeInTheDocument()
+    expect(screen.getByText(/2\.0 KB is kept here/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Quiet Harbor' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Remove' }))
     expect(screen.getByRole('heading', { name: 'No downloads' })).toBeInTheDocument()
@@ -37,5 +41,53 @@ describe('downloads and studio', () => {
   it('offers a download from a track page', async () => {
     renderAt('/listen/quiet-harbor')
     expect(await screen.findByRole('button', { name: 'Download' })).toBeInTheDocument()
+  })
+
+  it('saves audio with progress and a stored size', async () => {
+    const track = getTrack('quiet-harbor')
+    expect(track).toBeDefined()
+    const payload = new Uint8Array([1, 2, 3, 4])
+    const previousFetch = globalThis.fetch
+    const previousCaches = globalThis.caches
+    const put = vi.fn(async () => undefined)
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new ReadableStream({
+      start(controller) {
+        controller.enqueue(payload)
+        controller.close()
+      },
+    }), { headers: { 'Content-Length': '4', 'Content-Type': 'audio/wav' } })))
+    vi.stubGlobal('caches', { open: async () => ({ put }) })
+    const steps: number[] = []
+    try {
+      const result = await saveDownload(track!, (progress) => steps.push(progress.loaded))
+      expect(result).toEqual({ ok: true })
+      expect(steps).toEqual([0, 4])
+      expect(getDownloads()[0]?.bytes).toBe(4)
+      expect(formatStoredSize(4)).toBe('4 B')
+      expect(formatStoredSize(2048)).toBe('2.0 KB')
+      expect(put).toHaveBeenCalledOnce()
+    } finally {
+      vi.stubGlobal('fetch', previousFetch)
+      if (previousCaches === undefined) Reflect.deleteProperty(globalThis, 'caches')
+      else vi.stubGlobal('caches', previousCaches)
+    }
+  })
+
+  it('keeps the retry label when a save fails', async () => {
+    const user = userEvent.setup()
+    const previousFetch = globalThis.fetch
+    const previousCaches = globalThis.caches
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })))
+    vi.stubGlobal('caches', { open: async () => ({ put: async () => undefined }) })
+    try {
+      renderAt('/listen/quiet-harbor')
+      await user.click(await screen.findByRole('button', { name: 'Download' }))
+      expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
+      expect(screen.getByRole('alert')).toHaveTextContent(/could not be saved/i)
+    } finally {
+      vi.stubGlobal('fetch', previousFetch)
+      if (previousCaches === undefined) Reflect.deleteProperty(globalThis, 'caches')
+      else vi.stubGlobal('caches', previousCaches)
+    }
   })
 })

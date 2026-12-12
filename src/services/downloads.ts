@@ -8,6 +8,12 @@ export type DownloadRecord = {
   audioSrc: string
   title: string
   savedAt: string
+  bytes?: number
+}
+
+export type DownloadProgress = {
+  loaded: number
+  total: number | null
 }
 
 const listeners = new Set<() => void>()
@@ -19,13 +25,23 @@ function readRecords(): DownloadRecord[] {
     if (!raw) return []
     const parsed = JSON.parse(raw) as unknown
     if (!Array.isArray(parsed)) return []
-    return parsed.filter((item): item is DownloadRecord => {
-      if (!item || typeof item !== 'object') return false
+    return parsed.flatMap((item): DownloadRecord[] => {
+      if (!item || typeof item !== 'object') return []
       const record = item as Partial<DownloadRecord>
-      return typeof record.trackId === 'string'
-        && typeof record.audioSrc === 'string'
-        && typeof record.title === 'string'
-        && typeof record.savedAt === 'string'
+      if (typeof record.trackId !== 'string'
+        || typeof record.audioSrc !== 'string'
+        || typeof record.title !== 'string'
+        || typeof record.savedAt !== 'string') return []
+      const bytes = typeof record.bytes === 'number' && Number.isFinite(record.bytes) && record.bytes >= 0
+        ? record.bytes
+        : undefined
+      return [{
+        trackId: record.trackId,
+        audioSrc: record.audioSrc,
+        title: record.title,
+        savedAt: record.savedAt,
+        ...(bytes === undefined ? {} : { bytes }),
+      }]
     })
   } catch {
     return []
@@ -57,6 +73,17 @@ export function isDownloaded(trackId: string): boolean {
   return records.some((record) => record.trackId === trackId)
 }
 
+export function storedDownloadBytes(): { bytes: number; complete: boolean } {
+  const known = records.reduce((sum, record) => sum + (record.bytes ?? 0), 0)
+  return { bytes: known, complete: records.length > 0 && records.every((record) => typeof record.bytes === 'number') }
+}
+
+export function formatStoredSize(bytes: number): string {
+  if (bytes < 1024) return `${Math.round(bytes)} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
 export function rememberDownloadRecord(record: DownloadRecord) {
   write([record, ...records.filter((item) => item.trackId !== record.trackId)])
 }
@@ -77,20 +104,48 @@ export async function playbackUrl(audioSrc: string): Promise<string> {
   }
 }
 
-export async function saveDownload(track: AudioItem): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function saveDownload(
+  track: AudioItem,
+  onProgress?: (progress: DownloadProgress) => void,
+): Promise<{ ok: true } | { ok: false; message: string }> {
   if (typeof caches === 'undefined') {
     return { ok: false, message: 'This browser cannot keep audio on the device.' }
   }
   try {
     const response = await fetch(track.audioSrc)
-    if (!response.ok) return { ok: false, message: 'This audio could not be saved on the device.' }
+    if (!response.ok || !response.body) return { ok: false, message: 'This audio could not be saved on the device.' }
+    const declared = Number(response.headers.get('content-length'))
+    const total = Number.isFinite(declared) && declared > 0 ? declared : null
+    const reader = response.body.getReader()
+    const chunks: Uint8Array[] = []
+    let loaded = 0
+    onProgress?.({ loaded, total })
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      chunks.push(value)
+      loaded += value.byteLength
+      onProgress?.({ loaded, total })
+    }
+    if (loaded === 0) return { ok: false, message: 'This audio could not be saved on the device.' }
+    const type = response.headers.get('content-type') ?? 'audio/wav'
+    const body = new Uint8Array(loaded)
+    let offset = 0
+    for (const chunk of chunks) {
+      body.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    const blob = new Blob([body], { type })
     const cache = await caches.open(CACHE_NAME)
-    await cache.put(track.audioSrc, response)
+    await cache.put(track.audioSrc, new Response(blob, {
+      headers: { 'Content-Type': type, 'Content-Length': String(blob.size) },
+    }))
     rememberDownloadRecord({
       trackId: track.id,
       audioSrc: track.audioSrc,
       title: track.title,
       savedAt: new Date().toISOString(),
+      bytes: blob.size,
     })
     return { ok: true }
   } catch {

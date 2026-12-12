@@ -13,7 +13,7 @@ TWB Sound is a mobile-first Progressive Web App for discovering Christian music,
 - A player that keeps playing while you change pages. It supports play, pause, seek, next, previous, speed, shuffle, and repeat.
 - Save, follow, playlists, and listening position. Signed out, they stay on this device. Signed in, they are stored with the account.
 - Charts with a week and month toggle. Those lists use counts stored with the catalogue. A separate list shows play starts recorded by the app, one per person per day.
-- Download a track onto this device and play it while offline.
+- Download a track onto this device and play it while offline. Saving shows progress, a failed save can be tried again, and Library shows how much audio is kept.
 - Installable PWA shell: manifest, service worker, and an offline page.
 - Studio for a creator, church, or admin to submit audio for review. An admin approves roles and publishes drafts. Recorded earnings are amounts an admin writes down. The app does not send payouts.
 - Sign-in, account creation, and sign-out when a Supabase project is connected. Without one, listening continues and the sign-in form explains that accounts are not connected.
@@ -25,7 +25,7 @@ Artists, churches, lyrics, and audio live in the repository and in `supabase/see
 
 ## What comes next
 
-1. Put the two public Supabase values on Netlify and deploy again, so the public site uses the same catalogue and accounts.
+1. Sign in and take the admin role in Studio before other people use the public site. The first signed-in person can do that once, and only while no admin exists.
 2. A wider recognition service for humming, and a meaning model for feeling search. Both currently match this catalogue only.
 3. Longer catalogue audio. The pieces shipped with the app are 8 seconds. A submission can be longer, up to 8 MB.
 
@@ -87,9 +87,9 @@ copy .env.example .env
 | `SUPABASE_SERVICE_ROLE_KEY` | Future server functions only | No |
 | Provider API keys | Future server functions only | No |
 
-Leave the public values blank until a Supabase project exists. Do not put private keys in any `VITE_` variable. Do not commit `.env`.
+A fresh copy leaves the public values blank and keeps listening from the built-in catalogue. This project's public site already has those two values in the Netlify dashboard. Do not put private keys in any `VITE_` variable. Do not commit `.env`. Do not mark the publishable key as a Netlify secret, because the browser build includes it.
 
-On Netlify, set environment variables in the site dashboard. `netlify.toml` does not contain secrets.
+`netlify.toml` does not contain secrets.
 
 ## Database
 
@@ -125,20 +125,16 @@ Recommended branches:
 
 Do not commit `.env`, `node_modules`, or `dist`.
 
-The Netlify build command is `npm run build`. The publish directory is `dist`. Client routes redirect to `index.html`. A GitHub Actions workflow in `.github/workflows/ci.yml` runs typecheck, lint, test, and build. It has not run on GitHub yet, because this folder is not connected to a remote.
+The GitHub repository is [zizi004/twb](https://github.com/zizi004/twb). The public site is [twbsound.netlify.app](https://twbsound.netlify.app). The Netlify build command is `npm run build`. The publish directory is `dist`. Client routes redirect to `index.html`. A GitHub Actions workflow in `.github/workflows/ci.yml` runs typecheck, lint, test, and build on pushes to `main`.
 
-To deploy later:
-
-1. Create a GitHub repository and push this project.
-2. Create a Netlify site from that repository.
-3. Confirm the build command and publish directory match `netlify.toml`.
-4. Add environment variables only when those services exist.
+The public site uses the same Supabase project as a local `.env`. A browser that already had the app open may keep the previous copy until it accepts the update banner.
 
 Desktop install: open the production preview in Chrome or Edge and use the install icon in the address bar. Phone install depends on the browser. Android Chrome can install from the menu. iPhone Safari uses Share, then Add to Home Screen, and its offline behaviour is more limited than Chrome.
 
 ## Known limitations
 
-- Live sign-in needs a Supabase project and the two public environment variables. Until then, saves stay in this browser. A signed-in library does not absorb saves already stored on a device when the account already has its own.
+- Sign-in needs the two public Supabase values. They are set on the public site. Without them, saves stay in that browser. A signed-in library does not absorb saves already stored on a device when the account already has its own.
+- The first admin has not been taken. Sign in and use Studio before sharing the public site.
 - Roles exist in the database. The account screen shows the role and does not let a listener change it.
 - Audio clips are 8 seconds long.
 - Sermon and teaching pages include an approved summary, chapters, and transcript. A chapter starts playback at that moment.
