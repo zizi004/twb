@@ -28,7 +28,7 @@ export function HomePage() {
       <p className="text-sm font-semibold text-brass">Good to see you</p>
       <h1 className="mt-1 max-w-xl text-3xl font-semibold tracking-tight">Find the sound.</h1>
       <p className="mt-2 max-w-xl text-base leading-7 text-muted">
-        Hear the message. Grow in faith. Search a title, a lyric, or a topic such as peace.
+        Hear the message. Grow in faith. Search a title, a lyric, or how you are feeling.
       </p>
       <form
         className="mt-5"
@@ -54,6 +54,18 @@ export function HomePage() {
           </button>
         </div>
       </form>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {[
+          ['weary', 'Weary'],
+          ['anxious', 'Anxious'],
+          ['peace', 'Need peace'],
+          ['waiting', 'Waiting'],
+        ].map(([id, label]) => (
+          <Link key={id} to={`/search?mood=${id}`} className="rounded-full bg-soft px-3 py-2 text-sm font-semibold text-brass">
+            {label}
+          </Link>
+        ))}
+      </div>
 
       <Card className="mt-6 flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
         {continueTrack ? (

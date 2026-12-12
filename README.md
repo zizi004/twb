@@ -7,7 +7,8 @@ TWB Sound is a mobile-first Progressive Web App for discovering Christian music,
 ## What works today
 
 - Home, Discover, Search, Charts, and Library.
-- Search by title, artist, church, topic, Scripture reference, or lyrics.
+- Search by title, artist, church, topic, Scripture reference, lyrics, or a line from a transcript.
+- Find by feeling. Songs and messages are listed separately. Matches come from topics, lyrics, and transcripts. A meaning model is not connected.
 - A player that keeps playing while you change pages. It supports play, pause, seek, next, previous, speed, shuffle, and repeat.
 - Save, follow, playlists, and listening position.
 - Charts with a week and month toggle.
@@ -21,10 +22,9 @@ Artists, churches, lyrics, and audio live in the repository and in `supabase/see
 
 ## What comes next
 
-1. Meaning and mood discovery, labelled honestly when it is catalogue matching and when it is a configured model.
-2. Humming recognition behind a replaceable provider.
-3. Creator upload, moderation, and an earnings view.
-4. Explicit audio downloads for offline listening.
+1. Humming recognition behind a replaceable provider.
+2. Creator upload, moderation, and an earnings view.
+3. Explicit audio downloads for offline listening.
 
 ## Stack
 
@@ -137,7 +137,7 @@ Desktop install: open the production preview in Chrome or Edge and use the insta
 - Roles exist in the database. The account screen shows the role and does not let a listener change it.
 - Audio clips are 8 seconds long.
 - Sermon and teaching pages include an approved summary, chapters, and transcript. A chapter starts playback at that moment.
-- Search is text matching. It is not semantic search.
+- Search and feelings match words and topics in the catalogue. A meaning model is not connected.
 - Humming recognition is not built yet.
 - Chart rankings are stored with the catalogue.
 - The service worker caches the app shell, not the audio files.

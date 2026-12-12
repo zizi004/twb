@@ -1,6 +1,8 @@
-import { getArtist, getChurch, getTracks } from '@/services/catalogue'
-import type { AudioItem, AudioKind } from '@/types/catalogue'
+import { moods, type Mood } from '@/data/moods'
 import { normalizeText } from '@/lib/utils'
+import { getArtist, getChurch, getTracks } from '@/services/catalogue'
+import { getMessage } from '@/services/messages'
+import type { AudioItem, AudioKind } from '@/types/catalogue'
 
 export type SearchFilters = {
   query: string
@@ -17,7 +19,11 @@ export type SearchMatch =
   | 'topic'
   | 'scripture'
   | 'lyrics'
+  | 'transcript'
+  | 'summary'
   | 'description'
+
+export type MoodGroup = 'songs' | 'messages'
 
 export type SearchHit = {
   item: AudioItem
@@ -34,6 +40,8 @@ const MATCH_LABEL: Record<SearchMatch, string> = {
   topic: 'Topic match',
   scripture: 'Scripture match',
   lyrics: 'Lyric match',
+  transcript: 'Transcript match',
+  summary: 'Summary match',
   description: 'Description match',
 }
 
@@ -47,6 +55,32 @@ function lyricSnippet(lyrics: string, query: string): string | null {
   if (direct) return direct
   const words = query.split(' ').filter((word) => word.length > 2)
   return lines.find((line) => words.some((word) => normalizeText(line).includes(word))) ?? null
+}
+
+function containsPhrase(text: string, phrase: string): boolean {
+  const hay = normalizeText(text)
+  const needle = normalizeText(phrase)
+  if (needle.length < 3 || !hay) return false
+  if (needle.includes(' ')) return hay.includes(needle)
+  return hay.split(' ').some((token) => token === needle || (needle.length >= 4 && token.startsWith(needle)))
+}
+
+export function getMood(id: string): Mood | undefined {
+  return moods.find((mood) => mood.id === id)
+}
+
+export function moodGroup(kind: AudioKind): MoodGroup {
+  return kind === 'sermon' || kind === 'teaching' ? 'messages' : 'songs'
+}
+
+function messageText(item: AudioItem): { transcript: string; summary: string; scripture: string } {
+  const message = getMessage(item.id)
+  if (!message) return { transcript: '', summary: '', scripture: '' }
+  return {
+    transcript: message.transcript.map((line) => line.text).join('\n'),
+    summary: [message.summary, ...message.chapters.map((chapter) => chapter.title)].join('\n'),
+    scripture: message.scripture.map((note) => note.reference).join(' '),
+  }
 }
 
 function passesFilters(item: AudioItem, filters: SearchFilters, now: Date): boolean {
@@ -79,9 +113,16 @@ function scoreItem(item: AudioItem, query: string): SearchHit | null {
   add('speaker', item.speaker, 70)
   add('church', church, 55)
   add('topic', item.topics.join(' '), 60)
-  add('scripture', item.scripture.join(' '), 60)
+  const message = messageText(item)
+  add('scripture', [item.scripture.join(' '), message.scripture].filter(Boolean).join(' '), 60)
   if (item.lyrics && normalizeText(item.lyrics).includes(query)) {
     candidates.push({ match: 'lyrics', score: 80, snippet: lyricSnippet(item.lyrics, query) })
+  }
+  if (message.transcript && normalizeText(message.transcript).includes(query)) {
+    candidates.push({ match: 'transcript', score: 75, snippet: lyricSnippet(message.transcript, query) })
+  }
+  if (message.summary && normalizeText(message.summary).includes(query)) {
+    candidates.push({ match: 'summary', score: 45, snippet: lyricSnippet(message.summary, query) })
   }
   add('description', item.description, 30)
 
@@ -102,6 +143,36 @@ export function searchCatalogue(filters: SearchFilters, now = new Date()): Searc
   if (query.length < 2) return []
   return pool
     .map((item) => scoreItem(item, query))
+    .filter((hit): hit is SearchHit => hit !== null)
+    .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title))
+}
+
+function moodHit(item: AudioItem, mood: Mood): SearchHit | null {
+  const topic = mood.topics.find((entry) => item.topics.includes(entry))
+  if (topic) return { item, match: 'topic', snippet: `Topic: ${topic}`, score: 80 }
+
+  const message = messageText(item)
+  const fields: Array<{ match: SearchMatch; text: string; score: number }> = [
+    { match: 'transcript', text: message.transcript, score: 70 },
+    { match: 'lyrics', text: item.lyrics ?? '', score: 65 },
+    { match: 'summary', text: message.summary, score: 50 },
+    { match: 'description', text: item.description, score: 30 },
+  ]
+  for (const field of fields) {
+    const phrase = mood.phrases.find((entry) => containsPhrase(field.text, entry))
+    if (!phrase) continue
+    const snippet = lyricSnippet(field.text, normalizeText(phrase))
+    return { item, match: field.match, snippet, score: field.score }
+  }
+  return null
+}
+
+export function searchByMood(moodId: string, filters: Omit<SearchFilters, 'query'>, now = new Date()): SearchHit[] {
+  const mood = getMood(moodId)
+  if (!mood) return []
+  return getTracks()
+    .filter((item) => passesFilters(item, { ...filters, query: '' }, now))
+    .map((item) => moodHit(item, mood))
     .filter((hit): hit is SearchHit => hit !== null)
     .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title))
 }

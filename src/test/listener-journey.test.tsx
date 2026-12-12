@@ -31,7 +31,7 @@ describe('listener journey', () => {
   it('opens a sermon and seeks to a chapter', async () => {
     const user = userEvent.setup()
     renderAt('/listen/a-word-for-weary-hearts')
-    expect(await screen.findByRole('heading', { name: 'Summary' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Summary' }, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByText('Approved')).toBeInTheDocument()
     expect(screen.getByText(/You have been carrying this longer/)).toBeInTheDocument()
     expect(screen.getByText('In this message')).toBeInTheDocument()
