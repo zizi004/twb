@@ -1,6 +1,5 @@
 /**
- * Creates original demo audio and app icons.
- * These files are sample media for TWB Sound, not commercial recordings.
+ * Writes the sung catalogue audio and the app icons.
  * Run with: npm run generate:samples
  */
 import { deflateSync } from 'node:zlib'
@@ -8,100 +7,9 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { melodyScores } from '../src/data/melody-scores.mjs'
+import { writeCatalogueVocals } from './render-voices.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const SAMPLE_RATE = 22050
-const DURATION = 48
-const SCALE = [0, 2, 4, 5, 7, 9, 11]
-
-const pieces = melodyScores.map((score) => ({
-  file: `${score.id}.wav`,
-  root: score.root,
-  step: score.step,
-  melodyGain: score.melodyGain,
-  droneGain: score.droneGain,
-  notes: score.notes,
-}))
-
-function midiToFreq(midi) {
-  return 440 * 2 ** ((midi - 69) / 12)
-}
-
-function degreeToMidi(rootNote, degree) {
-  const octave = Math.floor(degree / 7)
-  const step = ((degree % 7) + 7) % 7
-  return rootNote + (SCALE[step] ?? 0) + octave * 12
-}
-
-function render(piece) {
-  const length = SAMPLE_RATE * DURATION
-  const samples = new Float32Array(length)
-  const events = [
-    { time: 0, dur: DURATION, freq: midiToFreq(piece.root - 12), gain: piece.droneGain, held: true },
-    { time: 0, dur: DURATION, freq: midiToFreq(piece.root - 5), gain: piece.droneGain * 0.6, held: true },
-  ]
-
-  const phrase = piece.notes.length * piece.step
-  const loops = Math.ceil(DURATION / phrase)
-  for (let loop = 0; loop < loops; loop += 1) {
-    const start = loop * phrase
-    piece.notes.forEach((degree, index) => {
-      if (degree === null) return
-      const time = start + index * piece.step
-      if (time >= DURATION) return
-      events.push({
-        time,
-        dur: Math.min(piece.step * 0.95, DURATION - time),
-        freq: midiToFreq(degreeToMidi(piece.root, degree)),
-        gain: piece.melodyGain,
-        held: false,
-      })
-    })
-  }
-
-  for (let i = 0; i < length; i += 1) {
-    const t = i / SAMPLE_RATE
-    let sample = 0
-    for (const event of events) {
-      const localTime = t - event.time
-      if (localTime < 0 || localTime > event.dur) continue
-      const attack = Math.min(1, localTime / 0.03)
-      const release = Math.min(1, (event.dur - localTime) / 0.14)
-      const shape = event.held ? Math.min(attack, release) : Math.min(attack, release) * Math.exp(-localTime * 1.6)
-      sample += Math.sin(2 * Math.PI * event.freq * localTime) * shape * event.gain
-      if (!event.held) {
-        sample += Math.sin(2 * Math.PI * event.freq * 2 * localTime) * shape * event.gain * 0.12
-      }
-    }
-    const edge = Math.min(1, t / 0.05, (DURATION - t) / 0.25)
-    samples[i] = Math.tanh(sample * edge)
-  }
-  return samples
-}
-
-function writeWav(filePath, samples) {
-  const dataSize = samples.length * 2
-  const buffer = Buffer.alloc(44 + dataSize)
-  buffer.write('RIFF', 0)
-  buffer.writeUInt32LE(36 + dataSize, 4)
-  buffer.write('WAVE', 8)
-  buffer.write('fmt ', 12)
-  buffer.writeUInt32LE(16, 16)
-  buffer.writeUInt16LE(1, 20)
-  buffer.writeUInt16LE(1, 22)
-  buffer.writeUInt32LE(SAMPLE_RATE, 24)
-  buffer.writeUInt32LE(SAMPLE_RATE * 2, 28)
-  buffer.writeUInt16LE(2, 32)
-  buffer.writeUInt16LE(16, 34)
-  buffer.write('data', 36)
-  buffer.writeUInt32LE(dataSize, 40)
-  for (let i = 0; i < samples.length; i += 1) {
-    buffer.writeInt16LE(Math.round((samples[i] ?? 0) * 32767), 44 + i * 2)
-  }
-  mkdirSync(dirname(filePath), { recursive: true })
-  writeFileSync(filePath, buffer)
-}
 
 const crcTable = new Uint32Array(256)
 for (let n = 0; n < 256; n += 1) {
@@ -177,14 +85,11 @@ function writePng(filePath, size, maskable) {
   writeFileSync(filePath, png)
 }
 
-const audioDir = join(root, 'public', 'audio')
-for (const piece of pieces) {
-  writeWav(join(audioDir, piece.file), render(piece))
-}
+writeCatalogueVocals(join(root, 'public', 'audio'))
 
 const iconDir = join(root, 'public', 'icons')
 writePng(join(iconDir, 'icon-192.png'), 192, false)
 writePng(join(iconDir, 'icon-512.png'), 512, false)
 writePng(join(iconDir, 'icon-maskable-512.png'), 512, true)
 
-console.log(`Wrote ${pieces.length} sample recordings and 3 icons.`)
+console.log('Wrote the sung catalogue recordings and 3 icons.')

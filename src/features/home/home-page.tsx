@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router'
+import { ArtistPortrait } from '@/components/content/artist-portrait'
 import { ShelfCard } from '@/components/content/shelf-card'
 import { Shelf } from '@/components/content/shelf'
 import { TrackRow } from '@/components/content/track-row'
@@ -6,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { useLibrary } from '@/hooks/use-library'
 import { usePageTitle } from '@/hooks/use-page-title'
-import { formatTime, initials } from '@/lib/utils'
+import { formatTime } from '@/lib/utils'
 import { getArtists, getChurches, getTrack, getTracks, tracksByKind } from '@/services/catalogue'
 import { recommendForListener } from '@/services/recommendations'
 import { playTrack } from '@/services/player-store'
@@ -145,9 +146,7 @@ export function HomePage() {
         <div className="mt-3 flex gap-4 overflow-x-auto pb-2">
           {getArtists().map((artist) => (
             <Link key={artist.id} to={`/artists/${artist.id}`} className="flex w-28 shrink-0 flex-col items-center gap-2 text-center">
-              <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-soft text-sm font-semibold text-brass">
-                {initials(artist.name)}
-              </span>
+              <ArtistPortrait artistId={artist.id} name={artist.name} className="size-16 text-sm" />
               <span className="text-sm font-semibold">{artist.name}</span>
             </Link>
           ))}

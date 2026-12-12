@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { tracks } from '@/data/catalogue'
+import { artists, tracks } from '@/data/catalogue'
 
 describe('sample media', () => {
   it('has an audio file for every catalogue track', () => {
@@ -14,6 +14,12 @@ describe('sample media', () => {
       expect(existsSync(`public/covers/${track.id}.jpg`), track.id).toBe(true)
     }
     expect(existsSync('public/covers/held-in-the-quiet.jpg')).toBe(true)
+  })
+
+  it('has a portrait for every catalogue artist', () => {
+    for (const artist of artists) {
+      expect(existsSync(`public/artists/${artist.id}.jpg`), artist.id).toBe(true)
+    }
   })
 
   it('has the PWA icons and offline page', () => {

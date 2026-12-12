@@ -1,11 +1,11 @@
 import { Link, useParams } from 'react-router'
+import { ArtistPortrait } from '@/components/content/artist-portrait'
 import { TrackRow } from '@/components/content/track-row'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useSyncExternalStore } from 'react'
 import { useLibrary } from '@/hooks/use-library'
 import { usePageTitle } from '@/hooks/use-page-title'
-import { initials } from '@/lib/utils'
 import { getArtist, tracksForArtist } from '@/services/catalogue'
 import { getListenCountVersion, recordedTotal, subscribeListenCounts } from '@/services/listen-counts'
 import { toggleArtistFollow } from '@/services/library-store'
@@ -28,7 +28,7 @@ export function ArtistPage() {
   return (
     <article className="mx-auto max-w-3xl">
       <div className="flex items-center gap-4">
-        <span aria-hidden="true" className="flex size-20 items-center justify-center rounded-full bg-soft text-lg font-semibold text-brass">{initials(artist.name)}</span>
+        <ArtistPortrait artistId={artist.id} name={artist.name} className="size-20 text-lg" />
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{artist.name}</h1>
           <p className="text-sm text-muted">{artist.genres.join(' · ')} · {artist.language}</p>

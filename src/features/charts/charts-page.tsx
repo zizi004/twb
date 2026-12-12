@@ -1,8 +1,8 @@
 import { useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
+import { ArtistPortrait } from '@/components/content/artist-portrait'
 import { TrackRow } from '@/components/content/track-row'
 import { usePageTitle } from '@/hooks/use-page-title'
-import { initials } from '@/lib/utils'
 import { getChurches } from '@/services/catalogue'
 import { newestTracks, rankedArtists, rankedTracks } from '@/services/charts'
 import { getListenCountVersion, getPeriodPlays, periodPlaysReady, subscribeListenCounts } from '@/services/listen-counts'
@@ -44,7 +44,7 @@ export function ChartsPage() {
             {artists.map((entry, index) => (
               <li key={entry.artist.id} className="flex items-center gap-3 px-3 py-3">
                 <span className="w-6 text-sm font-semibold text-muted">{index + 1}</span>
-                <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-soft text-xs font-semibold text-brass">{initials(entry.artist.name)}</span>
+                <ArtistPortrait artistId={entry.artist.id} name={entry.artist.name} className="size-11 text-xs" />
                 <div className="min-w-0 flex-1">
                   <Link to={`/artists/${entry.artist.id}`} className="font-semibold hover:text-brass">{entry.artist.name}</Link>
                   <p className="text-xs text-muted">{entry.plays.toLocaleString('en')} play starts</p>
