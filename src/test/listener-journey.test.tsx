@@ -69,6 +69,7 @@ describe('listener journey', () => {
     const user = userEvent.setup()
     renderAt('/sign-in')
     expect(await screen.findByLabelText('Email')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Continue with Google' })).not.toBeInTheDocument()
     await user.type(screen.getByLabelText('Email'), 'listener@example.com')
     await user.type(screen.getByLabelText('Password'), 'quiet-harbor')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))

@@ -83,12 +83,16 @@ copy .env.example .env
 | --- | --- | --- |
 | `VITE_SUPABASE_URL` | Supabase client | Yes |
 | `VITE_SUPABASE_ANON_KEY` | Supabase client | Yes, this is the public anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Future server functions only | No |
+| `VITE_AUTH0_DOMAIN` | Google sign-in button | Yes |
+| `VITE_AUTH0_CLIENT_ID` | Google sign-in button | Yes, this is the public client id |
+| `SUPABASE_SERVICE_ROLE_KEY` | `social-session` function only | No |
 | Provider API keys | Future server functions only | No |
 
 A fresh copy leaves the public values blank and keeps listening from the built-in catalogue. This project's public site already has those two values in the Netlify dashboard. Do not put private keys in any `VITE_` variable. Do not commit `.env`. Do not mark the publishable key as a Netlify secret, because the browser build includes it.
 
 `netlify.toml` does not contain secrets.
+
+Google sign-in is an extra way onto the same account. The button is shown only when both Auth0 values are set. After Google, the `social-session` function checks the token and opens a Supabase session, so the library, role, and email password stay with that account. A Google sign-in does not replace an existing password. A person who is new to the site does not get a password to type. Apple sign-in is not shown, because it needs an Apple Developer team id and key.
 
 ## Database
 

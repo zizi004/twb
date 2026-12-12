@@ -1,8 +1,66 @@
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+
+const devOrigins = new Set([
+  'https://twbsound.netlify.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+])
+
+function socialSessionDev(): Plugin {
+  return {
+    name: 'twb-social-session',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = req.url?.split('?')[0]
+        if (path !== '/.netlify/functions/social-session') {
+          next()
+          return
+        }
+        const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined
+        if (origin && devOrigins.has(origin)) {
+          res.setHeader('access-control-allow-origin', origin)
+          res.setHeader('access-control-allow-headers', 'authorization, content-type')
+          res.setHeader('access-control-allow-methods', 'POST, OPTIONS')
+        }
+        if (req.method === 'OPTIONS') {
+          res.statusCode = 204
+          res.end()
+          return
+        }
+        if (req.method !== 'POST') {
+          res.statusCode = 405
+          res.setHeader('content-type', 'application/json')
+          res.end(JSON.stringify({ message: 'Use POST.' }))
+          return
+        }
+        void (async () => {
+          const { exchangeSocialAccessToken } = await import('./netlify/functions/social-session.ts')
+          const env = loadEnv(server.config.mode, server.config.root, '')
+          const authorization = typeof req.headers.authorization === 'string' ? req.headers.authorization : undefined
+          const result = await exchangeSocialAccessToken(authorization, {
+            supabaseUrl: env.VITE_SUPABASE_URL,
+            serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+            auth0Domain: env.VITE_AUTH0_DOMAIN,
+          })
+          res.statusCode = result.statusCode
+          res.setHeader('content-type', 'application/json')
+          res.setHeader('cache-control', 'no-store')
+          res.end(result.body)
+        })().catch(() => {
+          if (res.writableEnded) return
+          res.statusCode = 500
+          res.setHeader('content-type', 'application/json')
+          res.end(JSON.stringify({ message: 'This Google account could not be signed in.' }))
+        })
+      })
+    },
+  }
+}
 
 const src = fileURLToPath(new URL('./src', import.meta.url))
 
@@ -21,6 +79,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    ...(process.env.VITEST ? [] : [socialSessionDev()]),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'offline.html'],
@@ -44,7 +103,7 @@ export default defineConfig({
         // The app shell is cached. Audio files are left out on purpose.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,ico}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/\.netlify\/functions\//],
       },
     }),
   ],
