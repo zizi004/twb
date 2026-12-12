@@ -1,4 +1,6 @@
 import { artistName } from '@/services/catalogue'
+import { playbackUrl } from '@/services/downloads'
+import { notePlay } from '@/services/listen-counts'
 import { getTrackPosition, rememberListen, rememberPosition } from '@/services/library-store'
 import type { AudioItem } from '@/types/catalogue'
 
@@ -188,6 +190,7 @@ export function playTrack(track: AudioItem, queue?: AudioItem[], options?: { kee
     }
     void element.play().then(() => {
       if (token !== playToken) return
+      notePlay(track.id)
       setTransport({ isPlaying: true, error: null })
     }).catch(() => {
       if (token !== playToken) return
@@ -200,10 +203,15 @@ export function playTrack(track: AudioItem, queue?: AudioItem[], options?: { kee
 
   if (loadedId !== track.id) {
     loadedId = track.id
-    element.src = track.audioSrc
-    element.addEventListener('loadedmetadata', begin, { once: true })
+    void playbackUrl(track.audioSrc).then((src) => {
+      if (token !== playToken || loadedId !== track.id) return
+      element.src = src
+      element.addEventListener('loadedmetadata', begin, { once: true })
+      if (element.readyState >= 1) begin()
+    })
+  } else if (element.readyState >= 1) {
+    begin()
   }
-  if (element.readyState >= 1) begin()
 
   if (typeof MediaMetadata !== 'undefined' && navigator.mediaSession) {
     navigator.mediaSession.metadata = new MediaMetadata({

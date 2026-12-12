@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/empty-state'
+import { DownloadButton } from '@/features/library/download-button'
 import { PlaylistForm } from '@/features/library/playlist-form'
 import { useLibrary } from '@/hooks/use-library'
 import { usePageTitle } from '@/hooks/use-page-title'
@@ -58,6 +59,7 @@ export function ListenPage() {
             <PlayButton item={item} queue={queue} />
             <SaveButton trackId={item.id} title={item.title} />
             <Button variant="secondary" onClick={() => setAdding(true)}>Add to playlist</Button>
+            <DownloadButton item={item} />
           </div>
         </div>
       </div>

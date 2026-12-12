@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Local status report. Not part of the app.
+report.MD
+
 # Netlify local state
 .netlify
 

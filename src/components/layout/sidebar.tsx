@@ -1,3 +1,4 @@
+import { MicVocal } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { navItems } from '@/components/layout/nav-items'
 import { AccountLink } from '@/features/auth/account-link'
@@ -25,6 +26,16 @@ export function Sidebar() {
             {item.label}
           </NavLink>
         ))}
+        <NavLink
+          to="/studio"
+          className={({ isActive }) => cn(
+            'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold',
+            isActive ? 'bg-soft text-brass' : 'text-ink hover:bg-canvas',
+          )}
+        >
+          <MicVocal aria-hidden="true" className="size-5" />
+          Studio
+        </NavLink>
       </nav>
       <div className="mt-auto px-2 text-sm leading-5 text-muted">
         <AccountLink className="inline-flex font-semibold text-brass" />

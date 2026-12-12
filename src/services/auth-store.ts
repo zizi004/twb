@@ -131,6 +131,13 @@ export async function updateDisplayName(displayName: string): Promise<AuthResult
   return { ok: true }
 }
 
+export async function refreshAccount(): Promise<void> {
+  const client = getSupabase()
+  if (!client) return
+  const { data } = await client.auth.getSession()
+  await applySession(data.session)
+}
+
 export async function signOut(): Promise<void> {
   const client = getSupabase()
   if (!client) {

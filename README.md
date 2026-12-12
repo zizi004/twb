@@ -11,20 +11,23 @@ TWB Sound is a mobile-first Progressive Web App for discovering Christian music,
 - Find by feeling. Songs and messages are listed separately. Matches come from topics, lyrics, and transcripts. A meaning model is not connected.
 - Hum or sing a melody to identify a song, hymn, or worship track in this catalogue. The recording stays on the device.
 - A player that keeps playing while you change pages. It supports play, pause, seek, next, previous, speed, shuffle, and repeat.
-- Save, follow, playlists, and listening position.
-- Charts with a week and month toggle.
+- Save, follow, playlists, and listening position. Signed out, they stay on this device. Signed in, they are stored with the account.
+- Charts with a week and month toggle. Those lists use counts stored with the catalogue. A separate list shows play starts recorded by the app, one per person per day.
+- Download a track onto this device and play it while offline.
 - Installable PWA shell: manifest, service worker, and an offline page.
+- Studio for a creator, church, or admin to submit audio for review. An admin approves roles and publishes drafts. Recorded earnings are amounts an admin writes down. The app does not send payouts.
 - Sign-in, account creation, and sign-out when a Supabase project is connected. Without one, listening continues and the sign-in form explains that accounts are not connected.
 - The app runs with no Supabase project and no API keys. Published catalogue rows replace the built-in catalogue once the public URL and anon key are set.
 
 ## Catalogue
 
-Artists, churches, lyrics, and audio live in the repository and in `supabase/seed.sql`. Scripture fields are citations. Chart rankings live in `src/data/charts.ts`. Saves and playlists stay in the browser until an account session is connected.
+Artists, churches, lyrics, and audio live in the repository and in `supabase/seed.sql`. Scripture fields are citations. Chart rankings live in `src/data/charts.ts`. Recent searches stay in the browser. After sign-in, saves, follows, playlists, and listening position are stored with that account. They are copied from this device only when the account library is empty. Until then they stay on the device.
 
 ## What comes next
 
-1. Creator upload, moderation, and an earnings view.
-2. Explicit audio downloads for offline listening.
+1. Put the two public Supabase values on Netlify and deploy again, so the public site uses the same catalogue and accounts.
+2. A wider recognition service for humming, and a meaning model for feeling search. Both currently match this catalogue only.
+3. Longer catalogue audio. The pieces shipped with the app are 8 seconds. A submission can be longer, up to 8 MB.
 
 ## Stack
 
@@ -94,7 +97,9 @@ The running app reads `src/data/catalogue.ts` until `VITE_SUPABASE_URL` and `VIT
 
 SQL lives in `supabase/migrations/20261212010000_initial.sql`. `supabase/seed.sql` loads the same artists, churches, and audio. Apply both in the Supabase SQL editor, or with the Supabase CLI, before turning on the environment variables.
 
-Row level security is on every table. Visitors can read published catalogue rows. A signed-in person can change only their own profile name, saves, follows, playlists, and listening position. Creating a draft requires a creator, church, or admin role. Publishing a row, reading review jobs, and changing a role require an admin. The browser never receives the service role key.
+Row level security is on every table. Visitors can read published catalogue rows. A signed-in person can change only their own profile name, saves, follows, playlists, and listening position. Creating a draft requires a creator, church, or admin role. Publishing a row and changing a role require an admin. The first signed-in person can take the admin role once, from Studio, and only while no admin exists. Later role changes stay with an admin. Audio submissions go in the public `tracks` bucket, 8 MB maximum. The browser never receives the service role key.
+
+`supabase/migrations/20261212030000_studio.sql` adds review requests, recorded earnings, play counts, and the audio bucket. It has been applied on the `twbsound` project. It does not turn on a paid add-on.
 
 ## Audio files
 
@@ -108,7 +113,7 @@ Run that from the project root. It writes `public/audio/*.wav` and `public/icons
 
 ## Tests
 
-`npm test` covers search, lyric matching, melody matching, recommendations, playlist rules, audio files, and the main listener screens. External services are not called.
+`npm test` covers search, lyric matching, melody matching, recommendations, playlist rules, downloads, studio rules, audio files, and the main listener screens. External services are not called.
 
 ## Git and Netlify
 
@@ -133,13 +138,13 @@ Desktop install: open the production preview in Chrome or Edge and use the insta
 
 ## Known limitations
 
-- Live sign-in needs a Supabase project and the two public environment variables. Until then, saves stay in this browser.
+- Live sign-in needs a Supabase project and the two public environment variables. Until then, saves stay in this browser. A signed-in library does not absorb saves already stored on a device when the account already has its own.
 - Roles exist in the database. The account screen shows the role and does not let a listener change it.
 - Audio clips are 8 seconds long.
 - Sermon and teaching pages include an approved summary, chapters, and transcript. A chapter starts playback at that moment.
 - Search and feelings match words and topics in the catalogue. A meaning model is not connected.
 - Humming matches songs, hymns, and worship in this catalogue. A wider recognition service is not connected.
 - Chart rankings are stored with the catalogue.
-- The service worker caches the app shell, not the audio files.
-- Offline listening for chosen tracks is not built yet.
+- The service worker caches the app shell. Chosen downloads are kept separately on the device and can play offline.
+- A submitted sermon does not receive a generated summary or transcript.
 - Volume is shown on wider screens because many phones keep volume on the hardware buttons.

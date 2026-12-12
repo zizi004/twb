@@ -35,7 +35,7 @@ export function AppShell() {
         </header>
         {!online ? (
           <p role="status" className="border-b border-line bg-soft px-4 py-3 text-sm leading-6 text-brass md:px-8">
-            You are offline. Pages already opened may still work. Audio is not downloaded automatically.
+            You are offline. Downloaded audio can still play. Other audio needs a connection.
             {' '}<Link to="/offline.html" className="font-semibold underline">Offline help</Link>
           </p>
         ) : null}

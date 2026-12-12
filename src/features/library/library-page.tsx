@@ -1,16 +1,28 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import { TrackRow } from '@/components/content/track-row'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { useLibrary } from '@/hooks/use-library'
+import { useAuth } from '@/hooks/use-auth'
+import { useLibrary, useLibrarySync } from '@/hooks/use-library'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { getArtist, getChurch, getTrack } from '@/services/catalogue'
+import { getDownloads, removeDownload, subscribeDownloads } from '@/services/downloads'
 import { PlaylistForm } from '@/features/library/playlist-form'
 
 export function LibraryPage() {
   usePageTitle('Library')
   const library = useLibrary()
+  const auth = useAuth()
+  const sync = useLibrarySync()
+  const libraryNote = auth.status !== 'signed-in' || sync.status === 'device'
+    ? 'Saved on this device.'
+    : sync.status === 'offline'
+      ? 'Saved on this device. The account did not update.'
+      : sync.status === 'account-kept-device'
+        ? 'Saved with your account. Earlier saves on this device stay here after you sign out.'
+        : 'Saved with your account.'
+  const downloads = useSyncExternalStore(subscribeDownloads, getDownloads, getDownloads)
   const [creating, setCreating] = useState(false)
   const saved = library.favoriteIds.map((id) => getTrack(id)).filter((item) => item !== undefined)
   const history = library.history.map((entry) => getTrack(entry.trackId)).filter((item) => item !== undefined)
@@ -19,7 +31,7 @@ export function LibraryPage() {
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight">Library</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
-        Saved audio, playlists, follows, and listening history.
+        Saved audio, playlists, follows, and listening history. {libraryNote}
       </p>
 
       <section className="mt-8">
@@ -92,12 +104,29 @@ export function LibraryPage() {
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold">Downloads</h2>
-        <div className="mt-3">
-          <EmptyState
-            title="No downloads"
-            body="Streaming plays while you are connected."
-          />
-        </div>
+        <p className="mt-2 text-sm text-muted">Chosen audio stays on this device and can play while you are offline.</p>
+        {downloads.length === 0 ? (
+          <div className="mt-3">
+            <EmptyState title="No downloads" body="Open a track and choose Download." />
+          </div>
+        ) : (
+          <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+            {downloads.map((record) => {
+              const item = getTrack(record.trackId)
+              return (
+                <li key={record.trackId} className="flex items-center gap-3 px-2">
+                  <div className="min-w-0 flex-1">
+                    {item ? <TrackRow item={item} queue={downloads.flatMap((entry) => {
+                      const track = getTrack(entry.trackId)
+                      return track ? [track] : []
+                    })} /> : <p className="px-2 py-3 font-semibold">{record.title}</p>}
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => void removeDownload(record.trackId)}>Remove</Button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </section>
     </div>
   )

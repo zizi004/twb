@@ -82,6 +82,11 @@ export function AccountPage() {
         {message ? <p role="status" className="text-sm text-muted">{message}</p> : null}
         <Button type="submit" className="self-start">Save name</Button>
       </form>
+      <div className="mt-8 flex flex-col items-start gap-2 text-sm">
+        <Link to="/studio" className="font-semibold text-brass">Studio</Link>
+        <Link to="/studio/earnings" className="font-semibold text-brass">Recorded earnings</Link>
+        {auth.role === 'admin' ? <Link to="/studio/review" className="font-semibold text-brass">Review queue</Link> : null}
+      </div>
       <Button className="mt-4" variant="secondary" onClick={() => void signOut()}>Sign out</Button>
     </div>
   )

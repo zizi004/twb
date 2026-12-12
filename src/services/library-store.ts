@@ -1,12 +1,19 @@
 import type { HistoryEntry, LibraryState, Playlist } from '@/types/catalogue'
 
-const STORAGE_KEY = 'twb-sound.library.v1'
+const DEVICE_KEY = 'twb-sound.library.v1'
 
 /**
- * Saves, follows, playlists, and recent searches live in this browser.
- * They are not an account. When Supabase is connected, this store can be replaced
- * without changing the screens that call these functions.
+ * The device library is what you see while signed out.
+ * After sign-in, the visible library is the account library.
+ * Recent searches stay on the device either way.
  */
+let mode: 'device' | 'account' = 'device'
+let accountUserId: string | null = null
+let onAccountEdit: ((userId: string) => void) | null = null
+
+export function watchAccountLibrary(listener: ((userId: string) => void) | null) {
+  onAccountEdit = listener
+}
 function emptyState(): LibraryState {
   return {
     favoriteIds: [],
@@ -22,9 +29,13 @@ function asStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
 }
 
-function loadState(): LibraryState {
+function accountKey(userId: string): string {
+  return `twb-sound.library.account.v1.${userId}`
+}
+
+function readKey(key: string): LibraryState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(key)
     if (!raw) return emptyState()
     const parsed = JSON.parse(raw) as Partial<LibraryState>
     const history: HistoryEntry[] = Array.isArray(parsed.history)
@@ -66,6 +77,10 @@ function loadState(): LibraryState {
   }
 }
 
+function loadState(): LibraryState {
+  return readKey(DEVICE_KEY)
+}
+
 let state = loadState()
 const listeners = new Set<() => void>()
 
@@ -73,18 +88,48 @@ function emit() {
   listeners.forEach((listener) => listener())
 }
 
-function persist() {
+function writeKey(key: string, value: LibraryState) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    localStorage.setItem(key, JSON.stringify(value))
   } catch {
     // The tab can keep using memory when storage is blocked.
   }
+}
+
+function persist() {
+  if (mode === 'account' && accountUserId) {
+    writeKey(accountKey(accountUserId), state)
+    const device = readKey(DEVICE_KEY)
+    writeKey(DEVICE_KEY, { ...device, recentSearches: state.recentSearches })
+    return
+  }
+  writeKey(DEVICE_KEY, state)
 }
 
 function update(recipe: (current: LibraryState) => LibraryState) {
   state = recipe(state)
   persist()
   emit()
+  if (mode === 'account' && accountUserId) onAccountEdit?.(accountUserId)
+}
+
+export function showDeviceLibrary() {
+  mode = 'device'
+  accountUserId = null
+  state = loadState()
+  emit()
+}
+
+export function showAccountLibrary(next: LibraryState, userId: string) {
+  mode = 'account'
+  accountUserId = userId
+  state = next
+  persist()
+  emit()
+}
+
+export function deviceLibrary(): LibraryState {
+  return mode === 'device' ? state : readKey(DEVICE_KEY)
 }
 
 export function subscribeLibrary(listener: () => void): () => void {
@@ -248,6 +293,8 @@ export function movePlaylistTrack(playlistId: string, trackId: string, direction
 }
 
 export function resetLibraryForTests() {
+  mode = 'device'
+  accountUserId = null
   state = emptyState()
   persist()
   emit()
