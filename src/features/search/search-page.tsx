@@ -143,7 +143,7 @@ export function SearchPage() {
         </div>
       </div>
       {mood ? (
-        <p className="mt-3 text-sm leading-6 text-muted">{mood.prompt}. Matches come from topics, lyrics, and transcripts in the catalogue. A meaning model is not connected.</p>
+        <p className="mt-3 text-sm leading-6 text-muted">{mood.prompt}. Matches are ranked by a meaning model for this catalogue. A wider recognition service is not called.</p>
       ) : null}
       <div className={cn('mt-4 grid gap-3', mood ? 'sm:grid-cols-2' : 'sm:grid-cols-3')}>
         {mood ? null : (

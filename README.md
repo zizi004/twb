@@ -8,7 +8,7 @@ TWB Sound is a mobile-first Progressive Web App for discovering Christian music,
 
 - Home, Discover, Search, Charts, and Library.
 - Search by title, artist, church, topic, Scripture reference, lyrics, or a line from a transcript.
-- Find by feeling. Songs and messages are listed separately. Matches come from topics, lyrics, and transcripts. A meaning model is not connected.
+- Find by feeling. Songs and messages are listed separately. Matches are ranked by a meaning model prepared for this catalogue. A wider recognition service is not called.
 - Hum or sing a melody to identify a song, hymn, or worship track in this catalogue. The recording stays on the device.
 - A player that keeps playing while you change pages. It supports play, pause, seek, next, previous, speed, shuffle, and repeat.
 - Save, follow, playlists, and listening position. Signed out, they stay on this device. Signed in, they are stored with the account.
@@ -25,9 +25,8 @@ Artists, churches, lyrics, and audio live in the repository and in `supabase/see
 
 ## What comes next
 
-1. Sign in and take the admin role in Studio before other people use the public site. The first signed-in person can do that once, and only while no admin exists.
-2. A wider recognition service for humming, and a meaning model for feeling search. Both currently match this catalogue only.
-3. Publish this change, then set the ten published durations to 48 seconds so the public site matches the new audio files. Until then those rows stay at 8 seconds.
+1. The admin account is `keeper@twbsound.app`. Held in the Quiet has been published from the review queue.
+2. A wider recognition service for humming. It still matches only this catalogue. Feeling search ranks this catalogue with a meaning model and does not call out to a service.
 
 ## Stack
 
@@ -134,11 +133,11 @@ Desktop install: open the production preview in Chrome or Edge and use the insta
 ## Known limitations
 
 - Sign-in needs the two public Supabase values. They are set on the public site. Without them, saves stay in that browser. A signed-in library does not absorb saves already stored on a device when the account already has its own.
-- The first admin has not been taken. Sign in and use Studio before sharing the public site.
+- The admin account is `keeper@twbsound.app`. Change that password when you want a different one.
 - Roles exist in the database. The account screen shows the role and does not let a listener change it.
-- Catalogue clips in this repository are 48 seconds. A new submission can be longer, up to 8 MB. The public site still has the previous files until this change is published.
+- Catalogue clips are 48 seconds. A new submission can be longer, up to 8 MB.
 - Sermon and teaching pages include an approved summary, chapters, and transcript. A chapter starts playback at that moment.
-- Search and feelings match words and topics in the catalogue. A meaning model is not connected.
+- Feeling search ranks this catalogue with a meaning model. It does not call a service when you search.
 - Humming matches songs, hymns, and worship in this catalogue. A wider recognition service is not connected.
 - Week and month charts count recorded play starts, one per person per day. They are not a certified chart. A period with no plays stays empty.
 - The service worker caches the app shell. Chosen downloads are kept separately on the device and can play offline.

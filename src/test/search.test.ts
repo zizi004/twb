@@ -32,13 +32,15 @@ describe('searchCatalogue', () => {
     expect(hits[0]?.match).toBe('transcript')
   })
 
-  it('splits a feeling into songs and messages from the catalogue', () => {
+  it('ranks a feeling with the meaning model', () => {
     const hits = searchByMood('anxious', base)
     const songs = hits.filter((hit) => moodGroup(hit.item.kind) === 'songs')
     const messages = hits.filter((hit) => moodGroup(hit.item.kind) === 'messages')
     expect(songs.some((hit) => hit.item.id === 'courage-for-the-next-step')).toBe(true)
     expect(messages.some((hit) => hit.item.id === 'a-word-for-weary-hearts')).toBe(true)
-    expect(searchByMood('weary', base).every((hit) => hit.item.kind === 'sermon' || hit.item.kind === 'teaching')).toBe(true)
+    expect(hits.every((hit) => hit.match === 'meaning')).toBe(true)
+    expect(searchByMood('weary', base)[0]?.item.id).toBe('a-word-for-weary-hearts')
+    expect(searchByMood('guidance', base).map((hit) => hit.item.id)).toEqual(['lamp-for-the-path'])
     expect(searchByMood('not-a-feeling', base)).toEqual([])
   })
 

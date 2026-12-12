@@ -17,8 +17,7 @@ $$;
 revoke all on function public.period_plays(text) from public;
 grant execute on function public.period_plays(text) to anon, authenticated;
 
--- Apply this duration update when the 48-second files are on the public site.
--- The live rows stay at 8 seconds until then, so the current files match the player clock.
+-- Published catalogue clips are 48 seconds, matching the audio files.
 update public.audio_items
 set duration_seconds = 48
 where id in (

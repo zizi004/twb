@@ -1,3 +1,4 @@
+import meaningIndex from '@/data/meaning-index.json' with { type: 'json' }
 import { moods, type Mood } from '@/data/moods'
 import { normalizeText } from '@/lib/utils'
 import { getArtist, getChurch, getTracks } from '@/services/catalogue'
@@ -22,6 +23,7 @@ export type SearchMatch =
   | 'transcript'
   | 'summary'
   | 'description'
+  | 'meaning'
 
 export type MoodGroup = 'songs' | 'messages'
 
@@ -43,6 +45,24 @@ const MATCH_LABEL: Record<SearchMatch, string> = {
   transcript: 'Transcript match',
   summary: 'Summary match',
   description: 'Description match',
+  meaning: 'Meaning match',
+}
+
+const MEANING_FLOOR = 0.28
+const MEANING_GAP = 0.18
+
+function meaningSimilarity(left: number[], right: number[]): number {
+  const length = Math.min(left.length, right.length)
+  let sum = 0
+  for (let index = 0; index < length; index += 1) sum += (left[index] ?? 0) * (right[index] ?? 0)
+  return sum
+}
+
+function meaningSnippet(item: AudioItem): string | null {
+  const lyric = item.lyrics?.split('\n').map((line) => line.trim()).find(Boolean)
+  if (lyric) return lyric.length > 120 ? `${lyric.slice(0, 117)}...` : lyric
+  const line = getMessage(item.id)?.transcript[0]?.text
+  return line || null
 }
 
 export function matchLabel(match: SearchMatch): string {
@@ -170,9 +190,34 @@ function moodHit(item: AudioItem, mood: Mood): SearchHit | null {
 export function searchByMood(moodId: string, filters: Omit<SearchFilters, 'query'>, now = new Date()): SearchHit[] {
   const mood = getMood(moodId)
   if (!mood) return []
-  return getTracks()
-    .filter((item) => passesFilters(item, { ...filters, query: '' }, now))
-    .map((item) => moodHit(item, mood))
-    .filter((hit): hit is SearchHit => hit !== null)
+  const moodVector = meaningIndex.moods[moodId as keyof typeof meaningIndex.moods]
+  const pool = getTracks().filter((item) => passesFilters(item, { ...filters, query: '' }, now))
+  if (!moodVector) {
+    return pool
+      .map((item) => moodHit(item, mood))
+      .filter((hit): hit is SearchHit => hit !== null)
+      .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title))
+  }
+  const ranked = pool.flatMap((item) => {
+    const vector = meaningIndex.tracks[item.id as keyof typeof meaningIndex.tracks]
+    if (!vector) {
+      const word = moodHit(item, mood)
+      return word ? [{ hit: word, similarity: word.score / 100 }] : []
+    }
+    return [{
+      hit: {
+        item,
+        match: 'meaning' as const,
+        snippet: meaningSnippet(item),
+        score: 0,
+      },
+      similarity: meaningSimilarity(moodVector, vector),
+    }]
+  })
+  const top = ranked.reduce((best, entry) => Math.max(best, entry.similarity), 0)
+  const floor = Math.max(MEANING_FLOOR, top - MEANING_GAP)
+  return ranked
+    .filter((entry) => entry.similarity >= floor)
+    .map((entry) => ({ ...entry.hit, score: Math.round(entry.similarity * 100) }))
     .sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title))
 }
