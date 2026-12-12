@@ -15,7 +15,30 @@ export type Church = {
   location: string
 }
 
-/** A catalogue item. Sermons and songs share this shape; sermon-only tools come later. */
+export type ScripturePlacement = 'in-message' | 'further-reading'
+
+export type MessageChapter = {
+  title: string
+  startSeconds: number
+}
+
+export type TranscriptLine = {
+  startSeconds: number
+  endSeconds: number
+  text: string
+}
+
+/** A published sermon or teaching: summary, chapters, and the spoken text. */
+export type MessageRecord = {
+  audioId: string
+  summary: string
+  reviewStatus: 'approved' | 'in-review'
+  chapters: MessageChapter[]
+  transcript: TranscriptLine[]
+  scripture: Array<{ reference: string; placement: ScripturePlacement }>
+}
+
+/** A catalogue item. Sermons and songs share this shape. */
 export type AudioItem = {
   id: string
   kind: AudioKind

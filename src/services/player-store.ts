@@ -156,7 +156,7 @@ function orderedQueue(track: AudioItem, queue: AudioItem[] | undefined, keepOrde
   return [track, ...rest]
 }
 
-export function playTrack(track: AudioItem, queue?: AudioItem[], options?: { keepOrder?: boolean }) {
+export function playTrack(track: AudioItem, queue?: AudioItem[], options?: { keepOrder?: boolean; startAt?: number }) {
   const nextQueue = orderedQueue(track, queue, options?.keepOrder ?? false)
   const index = Math.max(0, nextQueue.findIndex((item) => item.id === track.id))
   const token = ++playToken
@@ -171,14 +171,18 @@ export function playTrack(track: AudioItem, queue?: AudioItem[], options?: { kee
 
   element.playbackRate = transport.playbackRate
   element.volume = transport.volume
-  const position = getTrackPosition(track.id)
+  const startAt = options?.startAt
+  const position = startAt ?? getTrackPosition(track.id)
   rememberListen(track.id, position)
 
   let started = false
   const begin = () => {
     if (started || token !== playToken) return
     started = true
-    if (position > 1 && Number.isFinite(element.duration) && position < element.duration - 1.5) {
+    if (startAt != null) {
+      element.currentTime = startAt
+      setClock({ currentTime: startAt })
+    } else if (position > 1 && Number.isFinite(element.duration) && position < element.duration - 1.5) {
       element.currentTime = position
       setClock({ currentTime: position })
     }
@@ -221,6 +225,22 @@ export function togglePlayback() {
     return
   }
   playTrack(track, transport.queue, { keepOrder: true })
+}
+
+export function playFrom(track: AudioItem, seconds: number, queue?: AudioItem[]) {
+  const element = getAudio()
+  if (currentTrack()?.id === track.id && element && loadedId === track.id) {
+    seekTo(seconds)
+    if (!transport.isPlaying) {
+      void element.play().then(() => {
+        setTransport({ isPlaying: true, error: null })
+      }).catch(() => {
+        setTransport({ isPlaying: false, error: 'Playback did not start. Press play to try again.' })
+      })
+    }
+    return
+  }
+  playTrack(track, queue, { startAt: seconds })
 }
 
 export function seekTo(seconds: number) {

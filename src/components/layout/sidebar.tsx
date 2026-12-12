@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
 import { navItems } from '@/components/layout/nav-items'
+import { AccountLink } from '@/features/auth/account-link'
 import { cn } from '@/lib/utils'
 
 export function Sidebar() {
@@ -26,7 +27,7 @@ export function Sidebar() {
         ))}
       </nav>
       <div className="mt-auto px-2 text-sm leading-5 text-muted">
-        <NavLink to="/sign-in" className="inline-flex font-semibold text-brass">Sign in</NavLink>
+        <AccountLink className="inline-flex font-semibold text-brass" />
       </div>
     </aside>
   )

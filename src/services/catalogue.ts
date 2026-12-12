@@ -1,40 +1,69 @@
-import { artists, churches, tracks } from '@/data/catalogue'
+import { artists as localArtists, churches as localChurches, tracks as localTracks } from '@/data/catalogue'
 import type { Artist, AudioItem, AudioKind, Church } from '@/types/catalogue'
 
+type CatalogueSnapshot = {
+  artists: Artist[]
+  churches: Church[]
+  tracks: AudioItem[]
+}
+
+let snapshot: CatalogueSnapshot = {
+  artists: localArtists,
+  churches: localChurches,
+  tracks: localTracks,
+}
+let version = 0
+const listeners = new Set<() => void>()
+
+export function getCatalogueVersion(): number {
+  return version
+}
+
+export function subscribeCatalogue(listener: () => void) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+export function replaceCatalogue(next: CatalogueSnapshot) {
+  snapshot = next
+  version += 1
+  listeners.forEach((listener) => listener())
+}
+
 export function getArtists(): Artist[] {
-  return artists
+  return snapshot.artists
 }
 
 export function getChurches(): Church[] {
-  return churches
+  return snapshot.churches
 }
 
 export function getTracks(): AudioItem[] {
-  return tracks
+  return snapshot.tracks
 }
 
 export function getArtist(id: string): Artist | undefined {
-  return artists.find((artist) => artist.id === id)
+  return snapshot.artists.find((artist) => artist.id === id)
 }
 
 export function getChurch(id: string): Church | undefined {
-  return churches.find((church) => church.id === id)
+  return snapshot.churches.find((church) => church.id === id)
 }
 
 export function getTrack(id: string): AudioItem | undefined {
-  return tracks.find((track) => track.id === id)
+  return snapshot.tracks.find((track) => track.id === id)
 }
 
 export function tracksForArtist(artistId: string): AudioItem[] {
-  return tracks.filter((track) => track.artistId === artistId)
+  return snapshot.tracks.filter((track) => track.artistId === artistId)
 }
 
 export function tracksForChurch(churchId: string): AudioItem[] {
-  return tracks.filter((track) => track.churchId === churchId)
+  return snapshot.tracks.filter((track) => track.churchId === churchId)
 }
 
 export function tracksByKind(kinds: AudioKind[]): AudioItem[] {
-  return tracks.filter((track) => kinds.includes(track.kind))
+  return snapshot.tracks.filter((track) => kinds.includes(track.kind))
 }
 
 export function artistName(artistId: string): string {

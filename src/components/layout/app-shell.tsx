@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, useSyncExternalStore } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { PlayerBar } from '@/components/audio/player-bar'
 import { BottomNav } from '@/components/layout/bottom-nav'
@@ -6,13 +6,16 @@ import { Sidebar } from '@/components/layout/sidebar'
 import { PwaUpdate } from '@/components/pwa-update'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { LoadingState } from '@/components/ui/loading-state'
+import { AccountLink } from '@/features/auth/account-link'
 import { useOnline } from '@/hooks/use-online'
 import { usePlayerTransport } from '@/hooks/use-player'
 import { cn } from '@/lib/utils'
+import { getCatalogueVersion, subscribeCatalogue } from '@/services/catalogue'
 
 export function AppShell() {
   const online = useOnline()
   const transport = usePlayerTransport()
+  const catalogueVersion = useSyncExternalStore(subscribeCatalogue, getCatalogueVersion, getCatalogueVersion)
   const hasTrack = transport.queue.length > 0
 
   return (
@@ -21,13 +24,13 @@ export function AppShell() {
         Skip to content
       </a>
       <Sidebar />
-      <div className="md:pl-60">
+      <div className="md:pl-60" data-catalogue={catalogueVersion}>
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-canvas px-4 py-3 md:px-8">
           <NavLink to="/" className="text-lg font-semibold text-brass md:hidden">TWB Sound</NavLink>
           <p className="hidden text-sm text-muted md:block">Christian audio, in one place.</p>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link to="/sign-in" className="text-sm font-semibold text-brass">Sign in</Link>
+            <AccountLink className="text-sm font-semibold text-brass" />
           </div>
         </header>
         {!online ? (

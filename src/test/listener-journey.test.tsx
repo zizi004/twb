@@ -28,6 +28,18 @@ describe('listener journey', () => {
     expect(await screen.findByRole('heading', { name: 'No matches' })).toBeInTheDocument()
   })
 
+  it('opens a sermon and seeks to a chapter', async () => {
+    const user = userEvent.setup()
+    renderAt('/listen/a-word-for-weary-hearts')
+    expect(await screen.findByRole('heading', { name: 'Summary' })).toBeInTheDocument()
+    expect(screen.getByText('Approved')).toBeInTheDocument()
+    expect(screen.getByText(/You have been carrying this longer/)).toBeInTheDocument()
+    expect(screen.getByText('In this message')).toBeInTheDocument()
+    expect(screen.getByText('For further reading')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /A promise to stay/ }))
+    expect((await screen.findAllByRole('button', { name: 'Pause A Word for Weary Hearts' })).length).toBeGreaterThan(0)
+  })
+
   it('starts playback from a track page', async () => {
     const user = userEvent.setup()
     renderAt('/listen/quiet-harbor')
@@ -53,8 +65,13 @@ describe('listener journey', () => {
     expect(await screen.findByRole('link', { name: 'Sunday morning' })).toBeInTheDocument()
   })
 
-  it('explains that accounts are not connected', async () => {
+  it('keeps listening available when accounts are not connected', async () => {
+    const user = userEvent.setup()
     renderAt('/sign-in')
-    expect(await screen.findByText(/Accounts open here/)).toBeInTheDocument()
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Email'), 'listener@example.com')
+    await user.type(screen.getByLabelText('Password'), 'quiet-harbor')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/not connected/i)
   })
 })

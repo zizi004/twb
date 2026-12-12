@@ -12,20 +12,19 @@ TWB Sound is a mobile-first Progressive Web App for discovering Christian music,
 - Save, follow, playlists, and listening position.
 - Charts with a week and month toggle.
 - Installable PWA shell: manifest, service worker, and an offline page.
-- The app runs with no Supabase project and no API keys.
+- Sign-in, account creation, and sign-out when a Supabase project is connected. Without one, listening continues and the sign-in form explains that accounts are not connected.
+- The app runs with no Supabase project and no API keys. Published catalogue rows replace the built-in catalogue once the public URL and anon key are set.
 
 ## Catalogue
 
-Artists, churches, lyrics, and audio live in the repository until the database is connected. Scripture fields are citations. Chart rankings live in `src/data/charts.ts`. Saves and playlists stay in the browser until accounts are connected.
+Artists, churches, lyrics, and audio live in the repository and in `supabase/seed.sql`. Scripture fields are citations. Chart rankings live in `src/data/charts.ts`. Saves and playlists stay in the browser until an account session is connected.
 
 ## What comes next
 
-1. Supabase schema, row-level security, and real sign-in.
-2. Sermon transcripts, chapters, and human review.
-3. Meaning and mood discovery, labelled honestly when it is catalogue matching and when it is a configured model.
-4. Humming recognition behind a replaceable provider.
-5. Creator upload, moderation, and an earnings view.
-6. Explicit audio downloads for offline listening.
+1. Meaning and mood discovery, labelled honestly when it is catalogue matching and when it is a configured model.
+2. Humming recognition behind a replaceable provider.
+3. Creator upload, moderation, and an earnings view.
+4. Explicit audio downloads for offline listening.
 
 ## Stack
 
@@ -80,8 +79,8 @@ copy .env.example .env
 
 | Name | Where it is used | Safe in the browser |
 | --- | --- | --- |
-| `VITE_SUPABASE_URL` | Future Supabase client | Yes |
-| `VITE_SUPABASE_ANON_KEY` | Future Supabase client | Yes, this is the public anon key |
+| `VITE_SUPABASE_URL` | Supabase client | Yes |
+| `VITE_SUPABASE_ANON_KEY` | Supabase client | Yes, this is the public anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Future server functions only | No |
 | Provider API keys | Future server functions only | No |
 
@@ -91,7 +90,11 @@ On Netlify, set environment variables in the site dashboard. `netlify.toml` does
 
 ## Database
 
-There is no database yet. The app reads `src/data/catalogue.ts`. When Supabase is added, SQL migrations will live in `supabase/migrations` and this catalogue will become seed data.
+The running app reads `src/data/catalogue.ts` until `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set. Then it reads published rows from Supabase.
+
+SQL lives in `supabase/migrations/20261212010000_initial.sql`. `supabase/seed.sql` loads the same artists, churches, and audio. Apply both in the Supabase SQL editor, or with the Supabase CLI, before turning on the environment variables.
+
+Row level security is on every table. Visitors can read published catalogue rows. A signed-in person can change only their own profile name, saves, follows, playlists, and listening position. Creating a draft requires a creator, church, or admin role. Publishing a row, reading review jobs, and changing a role require an admin. The browser never receives the service role key.
 
 ## Audio files
 
@@ -130,9 +133,10 @@ Desktop install: open the production preview in Chrome or Edge and use the insta
 
 ## Known limitations
 
-- No accounts, roles, or row-level security yet.
+- Live sign-in needs a Supabase project and the two public environment variables. Until then, saves stay in this browser.
+- Roles exist in the database. The account screen shows the role and does not let a listener change it.
 - Audio clips are 8 seconds long.
-- Sermon pages do not yet have transcripts or chapters.
+- Sermon and teaching pages include an approved summary, chapters, and transcript. A chapter starts playback at that moment.
 - Search is text matching. It is not semantic search.
 - Humming recognition is not built yet.
 - Chart rankings are stored with the catalogue.

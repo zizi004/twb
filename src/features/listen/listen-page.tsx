@@ -11,7 +11,9 @@ import { PlaylistForm } from '@/features/library/playlist-form'
 import { useLibrary } from '@/hooks/use-library'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { formatDate, formatTime, kindLabel } from '@/lib/utils'
+import { MessagePanel } from '@/features/listen/message-panel'
 import { artistName, churchName, getTrack, tracksByKind } from '@/services/catalogue'
+import { getMessage } from '@/services/messages'
 import { addTrackToPlaylist } from '@/services/library-store'
 
 export function ListenPage() {
@@ -33,6 +35,8 @@ export function ListenPage() {
 
   const related = tracksByKind([item.kind]).filter((track) => track.id !== item.id).slice(0, 3)
   const church = churchName(item.churchId)
+  const message = getMessage(item.id)
+  const queue = [item, ...related]
 
   return (
     <article className="mx-auto max-w-3xl">
@@ -51,7 +55,7 @@ export function ListenPage() {
           <p className="mt-3 text-sm leading-6">{item.description}</p>
           <p className="mt-2 text-sm text-muted">{item.language} · {formatDate(item.publishedOn)} · {formatTime(item.durationSeconds)}</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <PlayButton item={item} queue={[item, ...related]} />
+            <PlayButton item={item} queue={queue} />
             <SaveButton trackId={item.id} title={item.title} />
             <Button variant="secondary" onClick={() => setAdding(true)}>Add to playlist</Button>
           </div>
@@ -69,7 +73,9 @@ export function ListenPage() {
         </section>
       ) : null}
 
-      {item.scripture.length > 0 ? (
+      {message ? <MessagePanel item={item} message={message} queue={queue} /> : null}
+
+      {!message && item.scripture.length > 0 ? (
         <section className="mt-8">
           <h2 className="text-lg font-semibold">Scripture</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
@@ -78,16 +84,16 @@ export function ListenPage() {
         </section>
       ) : null}
 
-      <section className="mt-8">
-        <h2 className="text-lg font-semibold">Lyrics</h2>
-        {item.lyrics ? (
-          <pre className="mt-3 whitespace-pre-wrap rounded-2xl border border-line bg-surface p-4 font-sans text-sm leading-7">{item.lyrics}</pre>
-        ) : (
-          <p className="mt-2 text-sm leading-6 text-muted">
-            Lyrics are not part of this recording.
-          </p>
-        )}
-      </section>
+      {!message ? (
+        <section className="mt-8">
+          <h2 className="text-lg font-semibold">Lyrics</h2>
+          {item.lyrics ? (
+            <pre className="mt-3 whitespace-pre-wrap rounded-2xl border border-line bg-surface p-4 font-sans text-sm leading-7">{item.lyrics}</pre>
+          ) : (
+            <p className="mt-2 text-sm leading-6 text-muted">Lyrics are not part of this recording.</p>
+          )}
+        </section>
+      ) : null}
 
       {related.length > 0 ? (
         <section className="mt-8">
