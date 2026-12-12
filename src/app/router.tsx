@@ -25,6 +25,7 @@ export const appRoutes: RouteObject[] = [
       { index: true, HydrateFallback: LoadingPage, lazy: page(() => import('@/features/home/home-page'), 'HomePage') },
       { path: 'discover', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/discover/discover-page'), 'DiscoverPage') },
       { path: 'search', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/search/search-page'), 'SearchPage') },
+      { path: 'identify', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/identify/identify-page'), 'IdentifyPage') },
       { path: 'charts', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/charts/charts-page'), 'ChartsPage') },
       { path: 'library', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/library/library-page'), 'LibraryPage') },
       { path: 'library/:playlistId', HydrateFallback: LoadingPage, lazy: page(() => import('@/features/library/playlist-page'), 'PlaylistPage') },

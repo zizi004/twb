@@ -48,6 +48,8 @@ export default defineConfig({
       },
     }),
   ],
+  // Tests stay on the built-in catalogue. A developer's .env must not call the live project.
+  envDir: process.env.VITEST ? fileURLToPath(new URL('./src/test', import.meta.url)) : undefined,
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',

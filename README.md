@@ -9,6 +9,7 @@ TWB Sound is a mobile-first Progressive Web App for discovering Christian music,
 - Home, Discover, Search, Charts, and Library.
 - Search by title, artist, church, topic, Scripture reference, lyrics, or a line from a transcript.
 - Find by feeling. Songs and messages are listed separately. Matches come from topics, lyrics, and transcripts. A meaning model is not connected.
+- Hum or sing a melody to identify a song, hymn, or worship track in this catalogue. The recording stays on the device.
 - A player that keeps playing while you change pages. It supports play, pause, seek, next, previous, speed, shuffle, and repeat.
 - Save, follow, playlists, and listening position.
 - Charts with a week and month toggle.
@@ -22,9 +23,8 @@ Artists, churches, lyrics, and audio live in the repository and in `supabase/see
 
 ## What comes next
 
-1. Humming recognition behind a replaceable provider.
-2. Creator upload, moderation, and an earnings view.
-3. Explicit audio downloads for offline listening.
+1. Creator upload, moderation, and an earnings view.
+2. Explicit audio downloads for offline listening.
 
 ## Stack
 
@@ -38,7 +38,7 @@ Artists, churches, lyrics, and audio live in the repository and in `supabase/see
 - Vitest and Testing Library
 - Oxlint
 
-The planned production services are Netlify for hosting and Supabase for Postgres, Auth, and Storage. Neither account is connected yet.
+Netlify hosts the site. Supabase provides Postgres and Auth when the two public environment variables are set.
 
 ## Prerequisites
 
@@ -108,7 +108,7 @@ Run that from the project root. It writes `public/audio/*.wav` and `public/icons
 
 ## Tests
 
-`npm test` covers search, lyric matching, recommendations, playlist rules, audio files, and the main listener screens. External services are not called.
+`npm test` covers search, lyric matching, melody matching, recommendations, playlist rules, audio files, and the main listener screens. External services are not called.
 
 ## Git and Netlify
 
@@ -138,7 +138,7 @@ Desktop install: open the production preview in Chrome or Edge and use the insta
 - Audio clips are 8 seconds long.
 - Sermon and teaching pages include an approved summary, chapters, and transcript. A chapter starts playback at that moment.
 - Search and feelings match words and topics in the catalogue. A meaning model is not connected.
-- Humming recognition is not built yet.
+- Humming matches songs, hymns, and worship in this catalogue. A wider recognition service is not connected.
 - Chart rankings are stored with the catalogue.
 - The service worker caches the app shell, not the audio files.
 - Offline listening for chosen tracks is not built yet.

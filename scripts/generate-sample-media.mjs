@@ -8,23 +8,21 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { melodyScores } from '../src/data/melody-scores.mjs'
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SAMPLE_RATE = 22050
 const DURATION = 8
 const SCALE = [0, 2, 4, 5, 7, 9, 11]
 
-const pieces = [
-  { file: 'quiet-harbor.wav', root: 60, step: 0.42, melodyGain: 0.16, droneGain: 0.045, notes: [0, 2, 4, 5, 4, 2, 0, 4, 5, 7, 5, 4, 2, 0, 2, 0] },
-  { file: 'morning-mercy.wav', root: 65, step: 0.48, melodyGain: 0.15, droneGain: 0.04, notes: [4, 4, 5, 4, 2, 0, 2, 4, 5, 5, 4, 2, 0, 2, 4, 2] },
-  { file: 'lamp-for-the-path.wav', root: 57, step: 0.5, melodyGain: 0.15, droneGain: 0.04, notes: [0, 0, 4, 4, 5, 4, 2, 2, 0, 4, 7, 4, 2, 0, 4, 0] },
-  { file: 'we-bring-our-thanks.wav', root: 62, step: 0.36, melodyGain: 0.16, droneGain: 0.04, notes: [7, 7, 5, 4, 2, 4, 5, 4, 2, 0, 2, 4, 5, 4, 2, 0] },
-  { file: 'still-small-voice.wav', root: 60, step: 0.55, melodyGain: 0.13, droneGain: 0.05, notes: [4, 2, 0, 2, 4, 5, 4, 2, 0, 4, 2, 0, 2, 0] },
-  { file: 'tiens-moi-dans-la-paix.wav', root: 58, step: 0.5, melodyGain: 0.14, droneGain: 0.045, notes: [0, 2, 4, 2, 0, 5, 4, 2, 0, 2, 4, 5, 4, 2, 0, 0] },
-  { file: 'courage-for-the-next-step.wav', root: 64, step: 0.34, melodyGain: 0.16, droneGain: 0.04, notes: [0, 4, 7, 4, 0, 4, 5, 7, 9, 7, 5, 4, 2, 4, 0, 0] },
-  { file: 'a-word-for-weary-hearts.wav', root: 48, step: 0.95, melodyGain: 0.09, droneGain: 0.07, notes: [0, 2, 4, 2, 0, 4, 2, 0] },
-  { file: 'forgiveness-at-the-table.wav', root: 50, step: 0.85, melodyGain: 0.09, droneGain: 0.07, notes: [4, 2, 0, 2, 5, 4, 2, 0] },
-  { file: 'learning-to-wait.wav', root: 53, step: 0.75, melodyGain: 0.1, droneGain: 0.06, notes: [0, 0, 2, 4, 2, 0, 5, 4, 2, 0] },
-]
+const pieces = melodyScores.map((score) => ({
+  file: `${score.id}.wav`,
+  root: score.root,
+  step: score.step,
+  melodyGain: score.melodyGain,
+  droneGain: score.droneGain,
+  notes: score.notes,
+}))
 
 function midiToFreq(midi) {
   return 440 * 2 ** ((midi - 69) / 12)

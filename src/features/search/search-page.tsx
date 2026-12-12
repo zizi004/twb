@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { TrackRow } from '@/components/content/track-row'
 import { EmptyState } from '@/components/ui/empty-state'
 import { LoadingState } from '@/components/ui/loading-state'
@@ -101,6 +101,9 @@ export function SearchPage() {
       <h1 className="text-3xl font-semibold tracking-tight">Search</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
         Search titles, artists, churches, topics, Scripture, lyrics, and transcripts. A feeling uses those same words.
+      </p>
+      <p className="mt-2 text-sm leading-6 text-muted">
+        If you remember the tune, <Link to="/identify" className="font-semibold text-brass">hum a melody</Link>.
       </p>
       <form className="mt-5" role="search" onSubmit={(event) => event.preventDefault()}>
         <label htmlFor="catalogue-search" className="text-sm font-medium">Search</label>

@@ -65,6 +65,9 @@ export function HomePage() {
             {label}
           </Link>
         ))}
+        <Link to="/identify" className="rounded-full bg-soft px-3 py-2 text-sm font-semibold text-brass">
+          Hum a melody
+        </Link>
       </div>
 
       <Card className="mt-6 flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
